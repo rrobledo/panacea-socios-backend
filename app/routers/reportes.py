@@ -12,6 +12,7 @@ from app.database import get_db
 from app.models.socio import Socio
 from app.schemas.perfil import Coincidencia, EtiquetaConteoResponse, SocioPorPreferenciaResponse
 from app.schemas.reporte import CumpleanioResponse, RankingComprasResponse
+from app.services import audiencias as aud
 
 router = APIRouter(prefix="/reportes", tags=["Reportes"])
 
@@ -19,22 +20,9 @@ _TZ = ZoneInfo("America/Argentina/Cordoba")
 
 _LUGAR_QUERY = Query(None, max_length=200, description="Sucursal (sin distinguir mayúsculas ni acentos). Vacío = todas")
 
-# Sucursal principal de un socio (alias `s`): donde registró más compras; empate → la de compra más reciente.
-_LUGAR_PRINCIPAL = """(
-    SELECT min(trim(rv.lugar)) FROM registro_ventas rv
-    WHERE rv.socio_id = s.id AND trim(coalesce(rv.lugar, '')) <> ''
-    GROUP BY unaccent(lower(trim(rv.lugar)))
-    ORDER BY count(*) DESC, max(rv.fecha) DESC
-    LIMIT 1
-)"""
-
-# Filtro opcional por sucursal sobre una columna de texto
-def _filtro_lugar(columna: str) -> str:
-    return f"(CAST(:lugar AS text) IS NULL OR unaccent(lower(trim({columna}))) = unaccent(lower(trim(CAST(:lugar AS text)))))"
-
-
-def _lugar(valor: str | None) -> str | None:
-    return valor.strip() or None if valor else None
+_LUGAR_PRINCIPAL = aud.LUGAR_PRINCIPAL
+_filtro_lugar = aud.filtro_lugar
+_lugar = aud.lugar
 
 
 @router.get("/ranking_compras", response_model=list[RankingComprasResponse], summary="Socios ordenados por mayor compra")
@@ -98,27 +86,7 @@ def cumpleanios(
     if (hasta - desde).days > 366:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="El rango no puede superar un año")
 
-    sql = text(f"""
-        SELECT * FROM (
-        WITH dias AS (
-            SELECT d::date AS dia
-            FROM generate_series(CAST(:desde AS date), CAST(:hasta AS date), INTERVAL '1 day') AS d
-        )
-        SELECT dias.dia AS fecha_cumple, s.id AS socio_id, s.nombre_apellido, s.dni, s.telefono, s.email, s.fecha_nacimiento,
-               {_LUGAR_PRINCIPAL} AS lugar_principal
-        FROM dias
-            JOIN socios s ON s.fecha_nacimiento IS NOT NULL AND (
-                (EXTRACT(MONTH FROM s.fecha_nacimiento) = EXTRACT(MONTH FROM dias.dia)
-                 AND EXTRACT(DAY FROM s.fecha_nacimiento) = EXTRACT(DAY FROM dias.dia))
-                OR (EXTRACT(MONTH FROM s.fecha_nacimiento) = 2 AND EXTRACT(DAY FROM s.fecha_nacimiento) = 29
-                    AND EXTRACT(MONTH FROM dias.dia) = 2 AND EXTRACT(DAY FROM dias.dia) = 28
-                    AND EXTRACT(DAY FROM make_date(EXTRACT(YEAR FROM dias.dia)::int, 3, 1) - INTERVAL '1 day') = 28)
-            )
-        ) t
-        WHERE {_filtro_lugar("t.lugar_principal")}
-        ORDER BY fecha_cumple, nombre_apellido
-    """)
-    rows = db.execute(sql, {"desde": desde, "hasta": hasta, "lugar": _lugar(lugar)}).mappings().all()
+    rows = aud.cumpleanios(db, desde, hasta, lugar)
     return [
         CumpleanioResponse(**row, edad=row["fecha_cumple"].year - row["fecha_nacimiento"].year)
         for row in rows
@@ -151,29 +119,6 @@ def _coincidencias(fila, q: str, incluir_resumen: bool) -> list[Coincidencia]:
     return salida
 
 
-_COINCIDE = "EXISTS (SELECT 1 FROM jsonb_array_elements_text(p.{col}) x WHERE unaccent(lower(x)) LIKE :patron)"
-
-_SOCIOS_POR_PREFERENCIA_SQL = text(f"""
-    SELECT * FROM (
-        SELECT s.id AS socio_id, s.nombre_apellido, s.dni, s.telefono, s.email,
-               p.etiquetas, p.productos_favoritos, p.categorias_favoritas, p.resumen,
-               p.generado_en AS perfil_generado_en,
-               {_LUGAR_PRINCIPAL} AS lugar_principal,
-               GREATEST(
-                   CASE WHEN {_COINCIDE.format(col="etiquetas")} THEN 4 ELSE 0 END,
-                   CASE WHEN {_COINCIDE.format(col="productos_favoritos")} THEN 3 ELSE 0 END,
-                   CASE WHEN {_COINCIDE.format(col="categorias_favoritas")} THEN 2 ELSE 0 END,
-                   CASE WHEN :incluir_resumen AND unaccent(lower(p.resumen)) LIKE :patron THEN 1 ELSE 0 END
-               ) AS relevancia
-        FROM perfiles_socio p
-            JOIN socios s ON s.id = p.socio_id
-    ) t
-    WHERE relevancia > 0 AND {_filtro_lugar("t.lugar_principal")}
-    ORDER BY relevancia DESC, nombre_apellido, socio_id
-    OFFSET :skip LIMIT :limit
-""")
-
-
 @router.get("/preferencias", response_model=list[SocioPorPreferenciaResponse], summary="Socios por producto o preferencia")
 def socios_por_preferencia(
     q: str = Query(..., min_length=2, max_length=100, description="Producto, categoría o preferencia (sin distinguir acentos)"),
@@ -194,10 +139,7 @@ def socios_por_preferencia(
     qn = _normalizar(q.strip())
     if len(qn) < 2:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="q debe tener al menos 2 caracteres")
-    patron = "%" + qn.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    filas = db.execute(_SOCIOS_POR_PREFERENCIA_SQL, {
-        "patron": patron, "incluir_resumen": incluir_resumen, "skip": skip, "limit": limit, "lugar": _lugar(lugar),
-    }).mappings().all()
+    filas = aud.socios_por_preferencia(db, qn, incluir_resumen, lugar, skip=skip, limit=limit)
     return [
         SocioPorPreferenciaResponse(
             socio_id=f["socio_id"], nombre_apellido=f["nombre_apellido"], dni=f["dni"], telefono=f["telefono"],

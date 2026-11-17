@@ -18,7 +18,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Register a new socio with email + password",
+        "summary": "Register with email + password",
         "operationId": "register_auth_register_post",
         "requestBody": {
           "content": {
@@ -96,22 +96,109 @@
       }
     },
     "/auth/google": {
-      "post": {
+      "get": {
         "tags": [
           "Auth"
         ],
-        "summary": "Login with Google ID token",
-        "operationId": "login_google_auth_google_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GoogleCredentials"
+        "summary": "Initiate Google Authorization Code flow",
+        "operationId": "google_initiate_auth_google_get",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Redirect Uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
-          "required": true
-        },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Google OAuth2 callback",
+        "operationId": "google_callback_auth_google_callback_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -137,22 +224,109 @@
       }
     },
     "/auth/facebook": {
-      "post": {
+      "get": {
         "tags": [
           "Auth"
         ],
-        "summary": "Login with Facebook access token",
-        "operationId": "login_facebook_auth_facebook_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FacebookCredentials"
+        "summary": "Initiate Facebook Authorization Code flow",
+        "operationId": "facebook_initiate_auth_facebook_get",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Redirect Uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
-          "required": true
-        },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/facebook/callback": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Facebook OAuth2 callback",
+        "operationId": "facebook_callback_auth_facebook_callback_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -178,21 +352,67 @@
       }
     },
     "/auth/apple": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Initiate Apple Sign In Authorization Code flow",
+        "operationId": "apple_initiate_auth_apple_get",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Redirect Uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple/callback": {
       "post": {
         "tags": [
           "Auth"
         ],
-        "summary": "Login with Apple identity token",
-        "operationId": "login_apple_auth_apple_post",
+        "summary": "Apple Sign In callback (form_post)",
+        "operationId": "apple_callback_auth_apple_callback_post",
         "requestBody": {
           "content": {
-            "application/json": {
+            "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/AppleCredentials"
+                "$ref": "#/components/schemas/Body_apple_callback_auth_apple_callback_post"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -224,7 +444,7 @@
           "Socios"
         ],
         "summary": "Listar socios",
-        "description": "Retorna la lista paginada de socios. Requiere admin.",
+        "description": "Retorna la lista paginada de socios. Requiere autenticaci\u00f3n.",
         "operationId": "list_socios_socios__get",
         "security": [
           {
@@ -317,7 +537,7 @@
           "Socios"
         ],
         "summary": "Crear socio",
-        "description": "Crea un nuevo socio. Requiere admin. DNI y email deben ser \u00fanicos.",
+        "description": "Crea un nuevo socio. Requiere autenticaci\u00f3n. DNI y email deben ser \u00fanicos.",
         "operationId": "create_socio_socios__post",
         "security": [
           {
@@ -364,7 +584,7 @@
           "Socios"
         ],
         "summary": "Obtener perfil propio",
-        "description": "Retorna el perfil del socio autenticado.",
+        "description": "Retorna el perfil del socio autenticado. `es_admin` indica si su email est\u00e1 en ADMIN_EMAILS.",
         "operationId": "get_me_socios_me_get",
         "responses": {
           "200": {
@@ -437,7 +657,7 @@
           "Socios"
         ],
         "summary": "Actualizar socio",
-        "description": "Actualiza parcialmente los datos de un socio. Requiere admin.",
+        "description": "Actualiza parcialmente los datos de un socio. Requiere autenticaci\u00f3n.",
         "operationId": "update_socio_socios__socio_id__put",
         "security": [
           {
@@ -493,7 +713,7 @@
           "Socios"
         ],
         "summary": "Eliminar socio",
-        "description": "Elimina un socio y sus preguntas asociadas. Requiere admin.",
+        "description": "Elimina un socio y sus preguntas asociadas. Requiere autenticaci\u00f3n.",
         "operationId": "delete_socio_socios__socio_id__delete",
         "security": [
           {
@@ -514,6 +734,54 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/socios/{socio_id}/preferencias": {
+      "get": {
+        "tags": [
+          "Socios"
+        ],
+        "summary": "Gustos y preferencias del socio",
+        "description": "Perfil de gustos generado con IA a partir de sus compras (se actualiza a diario).\n\n404 `SOCIO_NO_ENCONTRADO` o `PERFIL_NO_DISPONIBLE` (todav\u00eda no se gener\u00f3).",
+        "operationId": "get_preferencias_socios__socio_id__preferencias_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Socio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSocioResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -584,7 +852,7 @@
           "Preguntas por Socio"
         ],
         "summary": "Agregar o actualizar preferencia",
-        "description": "Crea o actualiza una preferencia (clave \u00fanica por socio). Requiere admin.",
+        "description": "Crea o actualiza una preferencia (clave \u00fanica por socio). Requiere autenticaci\u00f3n.",
         "operationId": "upsert_pregunta_socios__socio_id__preguntas__post",
         "security": [
           {
@@ -696,7 +964,7 @@
           "Preguntas por Socio"
         ],
         "summary": "Actualizar una preferencia",
-        "description": "Actualiza el valor de una preferencia existente. Requiere admin.",
+        "description": "Actualiza el valor de una preferencia existente. Requiere autenticaci\u00f3n.",
         "operationId": "update_pregunta_socios__socio_id__preguntas__clave__put",
         "security": [
           {
@@ -760,7 +1028,7 @@
           "Preguntas por Socio"
         ],
         "summary": "Eliminar una preferencia",
-        "description": "Elimina la respuesta a una clave espec\u00edfica para un socio. Requiere admin.",
+        "description": "Elimina la respuesta a una clave espec\u00edfica para un socio. Requiere autenticaci\u00f3n.",
         "operationId": "delete_pregunta_socios__socio_id__preguntas__clave__delete",
         "security": [
           {
@@ -809,7 +1077,7 @@
           "Registro de Ventas"
         ],
         "summary": "Listar ventas",
-        "description": "Retorna ventas con sus detalles. Filtrable por socio_id. Requiere admin.",
+        "description": "Retorna ventas con sus detalles. Filtrable por socio_id. Requiere autenticaci\u00f3n.",
         "operationId": "list_ventas_ventas__get",
         "security": [
           {
@@ -886,7 +1154,7 @@
           "Registro de Ventas"
         ],
         "summary": "Registrar venta",
-        "description": "Crea un registro de venta con sus l\u00edneas de detalle. Requiere admin.",
+        "description": "Crea un registro de venta con sus l\u00edneas de detalle. Requiere autenticaci\u00f3n.\n\n- `cupon_codigo` (opcional, uno solo): aplica el descuento del cup\u00f3n; `importe` se\n  interpreta como monto antes del descuento y se registra el neto. 409 `CUPON_INVALIDO`.\n- `beneficio_id` (opcional, excluyente con `cupon_codigo`, requiere `socio_id`): beneficio\n  elegido en el mostrador. En la misma operaci\u00f3n descuenta sus puntos, registra el canje\n  como usado en esta venta y aplica el descuento (`importe` = monto antes del descuento).\n  409 `SALDO_INSUFICIENTE`, `LIMITE_ALCANZADO`, `SIN_STOCK`, `BENEFICIO_NO_DISPONIBLE`,\n  `PROGRAMA_INACTIVO`; 404 `BENEFICIO_NO_ENCONTRADO`. Si falla, no se registra la venta.\n- Si la venta tiene socio, genera los puntos sobre el neto con la regla vigente a la fecha.",
         "operationId": "create_venta_ventas__post",
         "security": [
           {
@@ -909,7 +1177,260 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VentaResponse"
+                  "$ref": "#/components/schemas/VentaCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ventas/beneficios-disponibles": {
+      "get": {
+        "tags": [
+          "Registro de Ventas"
+        ],
+        "summary": "Beneficios que un socio puede usar en una venta",
+        "description": "Beneficios vigentes para el selector del mostrador, ordenados por costo en puntos.\n\nCada uno indica si el socio puede usarlo (`usable`) y, si no, el `motivo`\n(`SALDO_INSUFICIENTE`, `LIMITE_ALCANZADO`, `PROGRAMA_INACTIVO`, \u2026). Con `importe`\n(monto antes del descuento) informa adem\u00e1s el `descuento_estimado`. 404 `SOCIO_NO_ENCONTRADO`.",
+        "operationId": "beneficios_disponibles_ventas_beneficios_disponibles_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Socio Id"
+            }
+          },
+          {
+            "name": "importe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Importe"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeneficiosDisponiblesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ventas/estadisticas/compras_semanales": {
+      "get": {
+        "tags": [
+          "Registro de Ventas"
+        ],
+        "summary": "Compras semanales",
+        "description": "Revenue semanal agregado (lunes de cada semana como fecha). Filtrable por socio_id y rango de fechas.",
+        "operationId": "compras_semanales_ventas_estadisticas_compras_semanales_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Socio Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComprasSemanalResponse"
+                  },
+                  "title": "Response Compras Semanales Ventas Estadisticas Compras Semanales Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ventas/estadisticas/compras_por_categoria": {
+      "get": {
+        "tags": [
+          "Registro de Ventas"
+        ],
+        "summary": "Compras por categor\u00eda (DonutChart)",
+        "description": "Suma de subtotal agrupada por producto. Retorna {name, value} listo para DonutChart.",
+        "operationId": "compras_por_categoria_ventas_estadisticas_compras_por_categoria_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Socio Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComprasPorCategoriaResponse"
+                  },
+                  "title": "Response Compras Por Categoria Ventas Estadisticas Compras Por Categoria Get"
                 }
               }
             }
@@ -933,7 +1454,7 @@
           "Registro de Ventas"
         ],
         "summary": "Obtener venta",
-        "description": "Retorna una venta con sus detalles por ID. Requiere admin.",
+        "description": "Retorna una venta con sus detalles por ID. Requiere autenticaci\u00f3n.",
         "operationId": "get_venta_ventas__venta_id__get",
         "security": [
           {
@@ -979,7 +1500,7 @@
           "Registro de Ventas"
         ],
         "summary": "Actualizar cabecera de venta",
-        "description": "Actualiza los campos de cabecera de una venta. Requiere admin.",
+        "description": "Actualiza los campos de cabecera de una venta. Requiere autenticaci\u00f3n.\n\nSi la venta us\u00f3 un beneficio en el mostrador, no se puede cambiar `socio_id` ni `importe`\n(409 `VENTA_CON_BENEFICIO`): para corregirla, eliminarla (devuelve los puntos) y registrarla de nuevo.",
         "operationId": "update_venta_ventas__venta_id__put",
         "security": [
           {
@@ -1035,7 +1556,7 @@
           "Registro de Ventas"
         ],
         "summary": "Eliminar venta",
-        "description": "Elimina una venta y todos sus detalles (cascade). Requiere admin.",
+        "description": "Elimina una venta y todos sus detalles (cascade). Requiere autenticaci\u00f3n.\n\nRevierte los puntos que gener\u00f3 y, si us\u00f3 un beneficio en el mostrador, anula el canje y\nle devuelve al socio los puntos y al beneficio el stock.",
         "operationId": "delete_venta_ventas__venta_id__delete",
         "security": [
           {
@@ -1070,6 +1591,3159 @@
         }
       }
     },
+    "/ventas/{venta_id}/detail": {
+      "get": {
+        "tags": [
+          "Registro de Ventas"
+        ],
+        "summary": "Detalle de venta desde documentos",
+        "description": "Retorna el detalle de productos de una venta cruzando con documentos y panacea_sales_v2.",
+        "operationId": "get_venta_detail_ventas__venta_id__detail_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "venta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Venta Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VentaDetailResponse"
+                  },
+                  "title": "Response Get Venta Detail Ventas  Venta Id  Detail Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reportes/ranking_compras": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Socios ordenados por mayor compra",
+        "description": "Total comprado por socio (suma de importes de registro_ventas), de mayor a menor.\nFiltrable por rango de fechas y por sucursal (solo cuenta las compras registradas en ese `lugar`).",
+        "operationId": "ranking_compras_reportes_ranking_compras_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas",
+              "title": "Lugar"
+            },
+            "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 500,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RankingComprasResponse"
+                  },
+                  "title": "Response Ranking Compras Reportes Ranking Compras Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reportes/cumpleanios": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Socios que cumplen a\u00f1os en un rango de d\u00edas",
+        "description": "Socios que cumplen a\u00f1os entre `desde` y `hasta` (ambos inclusive; por defecto, hoy en Argentina),\nordenados por d\u00eda de cumplea\u00f1os. Los nacidos el 29/02 se incluyen el 28/02 en a\u00f1os no bisiestos.\nCon `lugar`, solo los socios cuya sucursal principal (donde m\u00e1s compran) es esa.",
+        "operationId": "cumpleanios_reportes_cumpleanios_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas",
+              "title": "Lugar"
+            },
+            "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CumpleanioResponse"
+                  },
+                  "title": "Response Cumpleanios Reportes Cumpleanios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reportes/preferencias": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Socios por producto o preferencia",
+        "description": "Socios cuyo perfil de preferencias (generado con IA) coincide con `q` en etiquetas,\nproductos favoritos o categor\u00edas favoritas, y en el resumen si `incluir_resumen=true`.\n\nCoincidencia parcial sin distinguir may\u00fasculas ni acentos. Orden por relevancia\n(etiqueta > producto > categor\u00eda > resumen) y despu\u00e9s por nombre.\nCon `lugar`, solo los socios cuya sucursal principal (donde m\u00e1s compran) es esa.",
+        "operationId": "socios_por_preferencia_reportes_preferencias_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "description": "Producto, categor\u00eda o preferencia (sin distinguir acentos)",
+              "title": "Q"
+            },
+            "description": "Producto, categor\u00eda o preferencia (sin distinguir acentos)"
+          },
+          {
+            "name": "incluir_resumen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Incluir Resumen"
+            }
+          },
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas",
+              "title": "Lugar"
+            },
+            "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas"
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocioPorPreferenciaResponse"
+                  },
+                  "title": "Response Socios Por Preferencia Reportes Preferencias Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reportes/preferencias/etiquetas": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Etiquetas de preferencia y cantidad de socios",
+        "description": "Todas las etiquetas presentes en los perfiles, con cu\u00e1ntos socios tiene cada una.\nCon `lugar`, cuenta solo los socios cuya sucursal principal es esa.",
+        "operationId": "etiquetas_preferencias_reportes_preferencias_etiquetas_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas",
+              "title": "Lugar"
+            },
+            "description": "Sucursal (sin distinguir may\u00fasculas ni acentos). Vac\u00edo = todas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EtiquetaConteoResponse"
+                  },
+                  "title": "Response Etiquetas Preferencias Reportes Preferencias Etiquetas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recompensas/creditos": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Saldo de puntos",
+        "operationId": "get_creditos_recompensas_creditos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditosResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/recompensas/actividad": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Movimientos de puntos",
+        "operationId": "get_actividad_recompensas_actividad_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovimientoResponse"
+                  },
+                  "title": "Response Get Actividad Recompensas Actividad Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recompensas/regla-vigente": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Regla de conversi\u00f3n vigente",
+        "operationId": "get_regla_vigente_recompensas_regla_vigente_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReglaVigenteResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Regla Vigente Recompensas Regla Vigente Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/recompensas/beneficios": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Cat\u00e1logo de beneficios",
+        "operationId": "get_beneficios_recompensas_beneficios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BeneficioSocioResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Beneficios Recompensas Beneficios Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/recompensas/beneficios/{beneficio_id}/canjear": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Canjear beneficio",
+        "description": "Descuenta los puntos y emite un cup\u00f3n. Errores 409: SALDO_INSUFICIENTE, LIMITE_ALCANZADO, SIN_STOCK.",
+        "operationId": "canjear_recompensas_beneficios__beneficio_id__canjear_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "beneficio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Beneficio Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanjeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recompensas/cupones": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Cupones del socio",
+        "operationId": "get_cupones_recompensas_cupones_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CuponResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Cupones Recompensas Cupones Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/recompensas/maquina": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Estado de la M\u00e1quina de Recompensas",
+        "operationId": "get_maquina_recompensas_maquina_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaquinaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/recompensas/maquina/jugar": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Jugar la M\u00e1quina de Recompensas",
+        "operationId": "jugar_recompensas_maquina_jugar_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JugarResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/canjes/{codigo}": {
+      "get": {
+        "tags": [
+          "Canjes"
+        ],
+        "summary": "Validar cup\u00f3n",
+        "description": "Indica si el cup\u00f3n puede aplicarse a una compra de `monto` del socio y el descuento resultante.",
+        "operationId": "validar_cupon_canjes__codigo__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "socio_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Socio Id"
+            }
+          },
+          {
+            "name": "monto",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Monto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidarCuponResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/beneficios": {
+      "get": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Listar beneficios",
+        "operationId": "list_beneficios_admin_beneficios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BeneficioAdminResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Beneficios Admin Beneficios Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Crear beneficio",
+        "operationId": "create_beneficio_admin_beneficios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeneficioCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeneficioAdminResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/admin/beneficios/{beneficio_id}": {
+      "put": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Actualizar beneficio",
+        "description": "Actualizaci\u00f3n parcial (incluye activar/desactivar). Los cupones emitidos conservan su snapshot.",
+        "operationId": "update_beneficio_admin_beneficios__beneficio_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "beneficio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Beneficio Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeneficioUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeneficioAdminResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reglas-puntos": {
+      "get": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Historial de reglas de conversi\u00f3n",
+        "operationId": "list_reglas_admin_reglas_puntos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReglaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Reglas Admin Reglas Puntos Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Crear regla de conversi\u00f3n",
+        "description": "Cierra la regla abierta y abre la nueva desde `vigente_desde` (>= hoy). No hay edici\u00f3n retroactiva.",
+        "operationId": "create_regla_admin_reglas_puntos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReglaCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReglaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/admin/reglas-puntos/{regla_id}": {
+      "delete": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Eliminar regla programada",
+        "description": "Solo reglas que todav\u00eda no empezaron. La regla anterior vuelve a quedar abierta.",
+        "operationId": "delete_regla_admin_reglas_puntos__regla_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "regla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Regla Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/configuracion": {
+      "get": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Configuraci\u00f3n del programa",
+        "operationId": "get_configuracion_admin_configuracion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigProgramaSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Actualizar configuraci\u00f3n",
+        "operationId": "update_configuracion_admin_configuracion_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigProgramaSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigProgramaSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/admin/socios/{socio_id}/puntos": {
+      "get": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Saldo de un socio",
+        "operationId": "get_saldo_socio_admin_socios__socio_id__puntos_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Socio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaldoSocioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/ajustes-puntos": {
+      "post": {
+        "tags": [
+          "Admin \u00b7 Puntos"
+        ],
+        "summary": "Ajuste manual de puntos",
+        "operationId": "create_ajuste_admin_ajustes_puntos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovimientoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/configuracion": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Configuraci\u00f3n"
+        ],
+        "summary": "Configuraci\u00f3n de WhatsApp (secretos enmascarados)",
+        "description": "Devuelve la configuraci\u00f3n con los secretos enmascarados (solo si est\u00e1n cargados y sus \u00faltimos 4\ncaracteres) y la URL del webhook que hay que cargar en Meta.",
+        "operationId": "get_configuracion_whatsapp_configuracion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "WhatsApp \u00b7 Configuraci\u00f3n"
+        ],
+        "summary": "Guardar la configuraci\u00f3n de WhatsApp",
+        "description": "Guarda la configuraci\u00f3n (fila \u00fanica). Los secretos se cifran; si llegan vac\u00edos se conservan.",
+        "operationId": "put_configuracion_whatsapp_configuracion_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/configuracion/probar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Configuraci\u00f3n"
+        ],
+        "summary": "Probar la conexi\u00f3n con Meta",
+        "description": "Consulta los datos del n\u00famero en la Graph API: n\u00famero visible, nombre verificado y quality rating.",
+        "operationId": "probar_whatsapp_configuracion_probar_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/configuracion/mensaje-prueba": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Configuraci\u00f3n"
+        ],
+        "summary": "Enviar un mensaje de prueba",
+        "description": "Env\u00eda `hello_world` (en_US) o una plantilla local (con sus ejemplos) al n\u00famero de prueba o al indicado.\nEl mensaje queda en el historial sin campa\u00f1a.",
+        "operationId": "mensaje_prueba_whatsapp_configuracion_mensaje_prueba_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensajePruebaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/plantillas/campos": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Campos del socio disponibles para las variables",
+        "operationId": "campos_whatsapp_plantillas_campos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/plantillas": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Listar plantillas",
+        "description": "Plantillas con filtros por estado y categor\u00eda, y la cantidad de campa\u00f1as que us\u00f3 cada una.",
+        "operationId": "listar_whatsapp_plantillas_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "incluir_archivadas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Incluir Archivadas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlantillaResponse"
+                  },
+                  "title": "Response Listar Whatsapp Plantillas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Crear plantilla",
+        "description": "Crea una plantilla en BORRADOR. Valida las reglas de Meta (nombre, longitudes, variables).",
+        "operationId": "crear_whatsapp_plantillas_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantillaIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantillaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/plantillas/{plantilla_id}": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Obtener plantilla",
+        "operationId": "obtener_whatsapp_plantillas__plantilla_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantillaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Editar plantilla",
+        "description": "Solo las plantillas en BORRADOR o RECHAZADA se editan. Las importadas aprobadas solo pueden\ncambiar el mapeo de variables (origen, campo, texto, defecto) y el nombre visible.",
+        "operationId": "editar_whatsapp_plantillas__plantilla_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantillaIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantillaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Eliminar o archivar plantilla",
+        "description": "Si la plantilla tiene campa\u00f1as o ya se envi\u00f3 a Meta se archiva (baja l\u00f3gica); si no, se elimina.",
+        "operationId": "eliminar_whatsapp_plantillas__plantilla_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/plantillas/{plantilla_id}/copiar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Copiar plantilla",
+        "description": "Crea una copia en BORRADOR con nombre `<nombre>_v2` (o el siguiente libre).",
+        "operationId": "copiar_whatsapp_plantillas__plantilla_id__copiar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantillaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/plantillas/{plantilla_id}/vista-previa": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Vista previa de la plantilla",
+        "description": "Texto final con las variables resueltas para un socio, o con los valores de ejemplo si no se indica.",
+        "operationId": "vista_previa_whatsapp_plantillas__plantilla_id__vista_previa_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VistaPreviaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaPreviaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/plantillas/{plantilla_id}/enviar-aprobacion": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Enviar a aprobaci\u00f3n de Meta",
+        "description": "Crea la plantilla en la WABA (con los ejemplos) y la deja PENDIENTE. Si Meta la rechaza en el\nmomento queda RECHAZADA con el motivo; si el nombre ya existe en Meta responde 409.",
+        "operationId": "enviar_aprobacion_whatsapp_plantillas__plantilla_id__enviar_aprobacion_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plantilla_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plantilla Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantillaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/plantillas/sincronizar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Plantillas"
+        ],
+        "summary": "Sincronizar estados e importar plantillas desde Meta",
+        "description": "Actualiza el estado de las plantillas locales con el de Meta e importa las que solo existen en Meta\n(con sus variables como texto fijo hasta que alguien las mapee). Las de media o con par\u00e1metros con\nnombre se omiten.",
+        "operationId": "sincronizar_whatsapp_plantillas_sincronizar_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/campanias": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Listar campa\u00f1as",
+        "description": "Campa\u00f1as (m\u00e1s recientes primero) con sus contadores y tasas.",
+        "operationId": "listar_whatsapp_campanias_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Crear campa\u00f1a (BORRADOR)",
+        "description": "Crea una campa\u00f1a en BORRADOR con una plantilla APROBADA y una audiencia\n(PREFERENCIA, TODOS, CUMPLEANIOS o MANUAL).",
+        "operationId": "crear_whatsapp_campanias_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaniaIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/audiencia-previa": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Calcular audiencia y vista previa sin crear la campa\u00f1a",
+        "description": "Enviables, excluidos por motivo, 5 mensajes de muestra y costo estimado, para el armado de campa\u00f1as.",
+        "operationId": "audiencia_previa_whatsapp_campanias_audiencia_previa_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_audiencia_previa_whatsapp_campanias_audiencia_previa_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/campanias/{campania_id}": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Detalle de campa\u00f1a",
+        "operationId": "detalle_whatsapp_campanias__campania_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Editar campa\u00f1a en BORRADOR",
+        "operationId": "editar_whatsapp_campanias__campania_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaniaIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/audiencia": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Audiencia de la campa\u00f1a con exclusiones",
+        "description": "Enviables y excluidos (SIN_TELEFONO, TELEFONO_INVALIDO, NUMERO_INVALIDO, BAJA, DUPLICADO, EXCLUIDO_MANUAL).",
+        "operationId": "audiencia_whatsapp_campanias__campania_id__audiencia_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(enviables|excluidos)$",
+              "default": "enviables",
+              "title": "Grupo"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/vista-previa": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Vista previa de la campa\u00f1a",
+        "description": "Hasta 5 mensajes personalizados de muestra, total de enviables y costo estimado.",
+        "operationId": "vista_previa_whatsapp_campanias__campania_id__vista_previa_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/enviar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Iniciar el env\u00edo de la campa\u00f1a",
+        "description": "Congela la audiencia (un mensaje PENDIENTE por destinatario), pasa la campa\u00f1a a EN_CURSO y env\u00eda el\nprimer lote. Con `programada_para` futura queda PROGRAMADA. 409 si ya no est\u00e1 en BORRADOR,\n422 `AUDIENCIA_VACIA` si no hay enviables, 409 `WHATSAPP_NO_CONFIGURADO` si la integraci\u00f3n est\u00e1 inactiva.",
+        "operationId": "enviar_whatsapp_campanias__campania_id__enviar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnviarRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/procesar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Procesar el siguiente lote",
+        "description": "Env\u00eda hasta un lote de mensajes pendientes de esta campa\u00f1a (no depende del cron).",
+        "operationId": "procesar_whatsapp_campanias__campania_id__procesar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/pausar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Pausar campa\u00f1a",
+        "operationId": "pausar_campania_whatsapp_campanias__campania_id__pausar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/reanudar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Reanudar campa\u00f1a",
+        "operationId": "reanudar_campania_whatsapp_campanias__campania_id__reanudar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/cancelar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Cancelar campa\u00f1a (los pendientes quedan CANCELADO)",
+        "operationId": "cancelar_campania_whatsapp_campanias__campania_id__cancelar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/envios-masivos": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Mensaje masivo r\u00e1pido",
+        "description": "Crea e inicia en un paso una campa\u00f1a de tipo MASIVO con nombre autom\u00e1tico.",
+        "operationId": "envio_masivo_whatsapp_envios_masivos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvioMasivoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/whatsapp/campanias/{campania_id}/mensajes": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Destinatarios de la campa\u00f1a con su estado",
+        "operationId": "mensajes_campania_whatsapp_campanias__campania_id__mensajes_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campania Id"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/lotes/procesar": {
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Campa\u00f1as"
+        ],
+        "summary": "Procesar lotes pendientes (service token)",
+        "description": "Para invocar desde otro sistema (un cron externo, un worker, n8n\u2026): inicia las campa\u00f1as programadas\ncuya hora lleg\u00f3 y env\u00eda hasta un lote de mensajes pendientes. Llamarlo repetidamente mientras\n`pendientes > 0`.\n\nAutenticaci\u00f3n: `Authorization: Bearer <token>` o `X-Service-Token: <token>`, con uno de los tokens de\nla variable SERVICE_TOKENS. 401 si falta o no coincide; 503 si no hay tokens configurados.\nSi la integraci\u00f3n est\u00e1 desactivada responde 200 con `activo: false` y no env\u00eda nada.",
+        "operationId": "procesar_lotes_servicio_whatsapp_lotes_procesar_post",
+        "parameters": [
+          {
+            "name": "campania_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo esta campa\u00f1a (por defecto, todas las EN_CURSO)",
+              "title": "Campania Id"
+            },
+            "description": "Solo esta campa\u00f1a (por defecto, todas las EN_CURSO)"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 500,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mensajes como m\u00e1ximo (por defecto, el tama\u00f1o de lote)",
+              "title": "Limite"
+            },
+            "description": "Mensajes como m\u00e1ximo (por defecto, el tama\u00f1o de lote)"
+          },
+          {
+            "name": "respetar_pausa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Respetar la pausa entre lotes configurada",
+              "default": true,
+              "title": "Respetar Pausa"
+            },
+            "description": "Respetar la pausa entre lotes configurada"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Service-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/mensajes": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Reportes"
+        ],
+        "summary": "Historial de mensajes de WhatsApp",
+        "description": "Mensajes (campa\u00f1as, masivos y pruebas), m\u00e1s recientes primero. Fechas en hora de Argentina.",
+        "operationId": "mensajes_whatsapp_mensajes_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Socio Id"
+            }
+          },
+          {
+            "name": "campania_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Campania Id"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "error_codigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error Codigo"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nombre, DNI o tel\u00e9fono",
+              "title": "Q"
+            },
+            "description": "Nombre, DNI o tel\u00e9fono"
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/reportes/resumen": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Reportes"
+        ],
+        "summary": "Tablero de campa\u00f1as y mensajes",
+        "description": "Totales, tasas, campa\u00f1as por estado, serie diaria, top campa\u00f1as por lectura, top errores y costos\ndel per\u00edodo (por defecto, los \u00faltimos 30 d\u00edas).",
+        "operationId": "resumen_whatsapp_reportes_resumen_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/reportes/socios-no-contactables": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Reportes"
+        ],
+        "summary": "Socios con n\u00famero inv\u00e1lido, dados de baja o sin tel\u00e9fono",
+        "description": "Socios a los que no se les puede enviar WhatsApp, con su motivo, fecha y \u00faltimo error.\nCon `lugar`, solo los de esa sucursal principal.",
+        "operationId": "no_contactables_whatsapp_reportes_socios_no_contactables_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "motivo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(INVALIDO|BAJA|SIN_TELEFONO|TELEFONO_INVALIDO)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Motivo"
+            }
+          },
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lugar"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/socios/{socio_id}/estado": {
+      "put": {
+        "tags": [
+          "WhatsApp \u00b7 Reportes"
+        ],
+        "summary": "Cambiar el estado de WhatsApp de un socio",
+        "description": "Revisi\u00f3n manual (p. ej. restablecer a DESCONOCIDO tras corregir el n\u00famero). El motivo es obligatorio.",
+        "operationId": "cambiar_estado_socio_whatsapp_socios__socio_id__estado_put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "socio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Socio Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstadoSocioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/webhook": {
+      "get": {
+        "tags": [
+          "WhatsApp \u00b7 Webhook"
+        ],
+        "summary": "Verificaci\u00f3n del webhook (Meta)",
+        "description": "Meta llama con `hub.mode=subscribe`, `hub.verify_token` y `hub.challenge`; se responde el challenge.",
+        "operationId": "verificar_whatsapp_webhook_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp \u00b7 Webhook"
+        ],
+        "summary": "Notificaciones de Meta (firmadas con X-Hub-Signature-256)",
+        "description": "Valida la firma HMAC-SHA256 con el app secret, guarda cada cambio en `whatsapp_eventos` y lo procesa.\nResponde 200 a toda notificaci\u00f3n v\u00e1lida (aunque no se encuentre el mensaje) para que Meta no reintente.",
+        "operationId": "recibir_whatsapp_webhook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "tags": [
@@ -1093,21 +4767,796 @@
   },
   "components": {
     "schemas": {
-      "AppleCredentials": {
+      "AjusteCreate": {
         "properties": {
-          "identity_token": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "puntos": {
+            "type": "integer",
+            "title": "Puntos"
+          },
+          "motivo": {
             "type": "string",
-            "title": "Identity Token",
-            "examples": [
-              "eyJraWQiOiJZdyIs..."
-            ]
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Motivo"
           }
         },
         "type": "object",
         "required": [
-          "identity_token"
+          "socio_id",
+          "puntos",
+          "motivo"
         ],
-        "title": "AppleCredentials"
+        "title": "AjusteCreate"
+      },
+      "Audiencia": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "PREFERENCIA",
+              "TODOS",
+              "CUMPLEANIOS",
+              "MANUAL"
+            ],
+            "title": "Tipo"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "incluir_resumen": {
+            "type": "boolean",
+            "title": "Incluir Resumen",
+            "default": false
+          },
+          "lugar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          },
+          "hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta"
+          },
+          "socio_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 20000,
+            "title": "Socio Ids"
+          },
+          "excluidos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 20000,
+            "title": "Excluidos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "Audiencia"
+      },
+      "BeneficioAdminResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "costo_puntos": {
+            "type": "integer",
+            "title": "Costo Puntos"
+          },
+          "porcentaje_descuento": {
+            "type": "number",
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "dias_validez_cupon": {
+            "type": "integer",
+            "title": "Dias Validez Cupon"
+          },
+          "limite_por_socio": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limite Por Socio"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "canjes_realizados": {
+            "type": "integer",
+            "title": "Canjes Realizados",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "descripcion",
+          "imagen_url",
+          "costo_puntos",
+          "porcentaje_descuento",
+          "tope_descuento",
+          "dias_validez_cupon",
+          "limite_por_socio",
+          "stock",
+          "vigente_desde",
+          "vigente_hasta",
+          "activo"
+        ],
+        "title": "BeneficioAdminResponse"
+      },
+      "BeneficioCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "costo_puntos": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Costo Puntos"
+          },
+          "porcentaje_descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "dias_validez_cupon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Dias Validez Cupon",
+            "default": 30
+          },
+          "limite_por_socio": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limite Por Socio"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "costo_puntos",
+          "porcentaje_descuento",
+          "vigente_desde"
+        ],
+        "title": "BeneficioCreate"
+      },
+      "BeneficioSocioResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "costo_puntos": {
+            "type": "integer",
+            "title": "Costo Puntos"
+          },
+          "porcentaje_descuento": {
+            "type": "number",
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "dias_validez_cupon": {
+            "type": "integer",
+            "title": "Dias Validez Cupon"
+          },
+          "canjeable": {
+            "type": "boolean",
+            "title": "Canjeable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "descripcion",
+          "imagen_url",
+          "costo_puntos",
+          "porcentaje_descuento",
+          "tope_descuento",
+          "dias_validez_cupon",
+          "canjeable"
+        ],
+        "title": "BeneficioSocioResponse"
+      },
+      "BeneficioUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "costo_puntos": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Puntos"
+          },
+          "porcentaje_descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "dias_validez_cupon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Validez Cupon"
+          },
+          "limite_por_socio": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limite Por Socio"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock"
+          },
+          "vigente_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          }
+        },
+        "type": "object",
+        "title": "BeneficioUpdate"
+      },
+      "BeneficioUsableResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "costo_puntos": {
+            "type": "integer",
+            "title": "Costo Puntos"
+          },
+          "porcentaje_descuento": {
+            "type": "number",
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "descuento_estimado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descuento Estimado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "descripcion",
+          "imagen_url",
+          "costo_puntos",
+          "porcentaje_descuento",
+          "tope_descuento",
+          "usable"
+        ],
+        "title": "BeneficioUsableResponse"
+      },
+      "BeneficiosDisponiblesResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "saldo_puntos": {
+            "type": "integer",
+            "title": "Saldo Puntos"
+          },
+          "beneficios": {
+            "items": {
+              "$ref": "#/components/schemas/BeneficioUsableResponse"
+            },
+            "type": "array",
+            "title": "Beneficios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "saldo_puntos",
+          "beneficios"
+        ],
+        "title": "BeneficiosDisponiblesResponse"
+      },
+      "Body_apple_callback_auth_apple_callback_post": {
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "title": "Body_apple_callback_auth_apple_callback_post"
+      },
+      "Body_audiencia_previa_whatsapp_campanias_audiencia_previa_post": {
+        "properties": {
+          "plantilla_id": {
+            "type": "integer",
+            "title": "Plantilla Id"
+          },
+          "audiencia": {
+            "$ref": "#/components/schemas/Audiencia"
+          },
+          "valores_fijos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Valores Fijos"
+          },
+          "grupo": {
+            "type": "string",
+            "title": "Grupo",
+            "default": "enviables"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Skip",
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "required": [
+          "plantilla_id",
+          "audiencia"
+        ],
+        "title": "Body_audiencia_previa_whatsapp_campanias_audiencia_previa_post"
       },
       "Body_login_local_auth_token_post": {
         "properties": {
@@ -1166,6 +5615,101 @@
         ],
         "title": "Body_login_local_auth_token_post"
       },
+      "Boton": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "QUICK_REPLY",
+              "URL"
+            ],
+            "title": "Tipo"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 25,
+            "title": "Texto"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "texto"
+        ],
+        "title": "Boton"
+      },
+      "CampaniaIn": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "plantilla_id": {
+            "type": "integer",
+            "title": "Plantilla Id"
+          },
+          "audiencia": {
+            "$ref": "#/components/schemas/Audiencia"
+          },
+          "valores_fijos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Valores Fijos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "plantilla_id",
+          "audiencia"
+        ],
+        "title": "CampaniaIn"
+      },
+      "CanjeResponse": {
+        "properties": {
+          "cupon": {
+            "$ref": "#/components/schemas/CuponResponse"
+          },
+          "saldo": {
+            "type": "integer",
+            "title": "Saldo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cupon",
+          "saldo"
+        ],
+        "title": "CanjeResponse"
+      },
       "ClavePregunta": {
         "type": "string",
         "enum": [
@@ -1174,6 +5718,603 @@
           "de_donde_son"
         ],
         "title": "ClavePregunta"
+      },
+      "Coincidencia": {
+        "properties": {
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "campo",
+          "valor"
+        ],
+        "title": "Coincidencia"
+      },
+      "ComprasPorCategoriaResponse": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "ComprasPorCategoriaResponse"
+      },
+      "ComprasSemanalResponse": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "total"
+        ],
+        "title": "ComprasSemanalResponse"
+      },
+      "ConfigProgramaSchema": {
+        "properties": {
+          "meses_expiracion_puntos": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Meses Expiracion Puntos"
+          },
+          "costo_juego_maquina": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Costo Juego Maquina"
+          },
+          "programa_activo": {
+            "type": "boolean",
+            "title": "Programa Activo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meses_expiracion_puntos",
+          "costo_juego_maquina",
+          "programa_activo"
+        ],
+        "title": "ConfigProgramaSchema"
+      },
+      "ConfiguracionResponse": {
+        "properties": {
+          "graph_api_version": {
+            "type": "string",
+            "pattern": "^v\\d+\\.\\d+$",
+            "title": "Graph Api Version",
+            "default": "v21.0"
+          },
+          "phone_number_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number Id"
+          },
+          "waba_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waba Id"
+          },
+          "app_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Id"
+          },
+          "idioma_defecto": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Idioma Defecto",
+            "default": "es_AR"
+          },
+          "prefijo_pais": {
+            "type": "string",
+            "pattern": "^\\d{1,5}$",
+            "title": "Prefijo Pais",
+            "default": "549"
+          },
+          "numero_prueba": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Prueba"
+          },
+          "tamanio_lote": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Tamanio Lote",
+            "default": 50
+          },
+          "pausa_lotes_seg": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Pausa Lotes Seg",
+            "default": 0
+          },
+          "palabras_baja": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Palabras Baja"
+          },
+          "codigos_invalidan": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Codigos Invalidan"
+          },
+          "tarifas": {
+            "$ref": "#/components/schemas/Tarifas"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": false
+          },
+          "configurado": {
+            "type": "boolean",
+            "title": "Configurado"
+          },
+          "access_token_cargado": {
+            "type": "boolean",
+            "title": "Access Token Cargado"
+          },
+          "access_token_final": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Token Final"
+          },
+          "app_secret_cargado": {
+            "type": "boolean",
+            "title": "App Secret Cargado"
+          },
+          "app_secret_final": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Secret Final"
+          },
+          "webhook_verify_token_cargado": {
+            "type": "boolean",
+            "title": "Webhook Verify Token Cargado"
+          },
+          "webhook_verify_token_final": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Verify Token Final"
+          },
+          "webhook_url": {
+            "type": "string",
+            "title": "Webhook Url"
+          },
+          "actualizado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actualizado Por"
+          },
+          "actualizado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actualizado En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configurado",
+          "access_token_cargado",
+          "access_token_final",
+          "app_secret_cargado",
+          "app_secret_final",
+          "webhook_verify_token_cargado",
+          "webhook_verify_token_final",
+          "webhook_url"
+        ],
+        "title": "ConfiguracionResponse"
+      },
+      "ConfiguracionUpdate": {
+        "properties": {
+          "graph_api_version": {
+            "type": "string",
+            "pattern": "^v\\d+\\.\\d+$",
+            "title": "Graph Api Version",
+            "default": "v21.0"
+          },
+          "phone_number_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number Id"
+          },
+          "waba_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waba Id"
+          },
+          "app_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Id"
+          },
+          "idioma_defecto": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Idioma Defecto",
+            "default": "es_AR"
+          },
+          "prefijo_pais": {
+            "type": "string",
+            "pattern": "^\\d{1,5}$",
+            "title": "Prefijo Pais",
+            "default": "549"
+          },
+          "numero_prueba": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Prueba"
+          },
+          "tamanio_lote": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Tamanio Lote",
+            "default": 50
+          },
+          "pausa_lotes_seg": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Pausa Lotes Seg",
+            "default": 0
+          },
+          "palabras_baja": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Palabras Baja"
+          },
+          "codigos_invalidan": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Codigos Invalidan"
+          },
+          "tarifas": {
+            "$ref": "#/components/schemas/Tarifas"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": false
+          },
+          "access_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Token"
+          },
+          "app_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Secret"
+          },
+          "webhook_verify_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Verify Token"
+          }
+        },
+        "type": "object",
+        "title": "ConfiguracionUpdate",
+        "description": "Los secretos vac\u00edos o ausentes conservan el valor guardado."
+      },
+      "CreditosResponse": {
+        "properties": {
+          "saldo": {
+            "type": "integer",
+            "title": "Saldo"
+          },
+          "por_vencer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PorVencer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proxima_recompensa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Recompensa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "saldo"
+        ],
+        "title": "CreditosResponse"
+      },
+      "CumpleanioResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "nombre_apellido": {
+            "type": "string",
+            "title": "Nombre Apellido"
+          },
+          "dni": {
+            "type": "string",
+            "title": "Dni"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fecha_nacimiento": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Nacimiento"
+          },
+          "fecha_cumple": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Cumple"
+          },
+          "edad": {
+            "type": "integer",
+            "title": "Edad"
+          },
+          "lugar_principal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar Principal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "nombre_apellido",
+          "dni",
+          "telefono",
+          "email",
+          "fecha_nacimiento",
+          "fecha_cumple",
+          "edad"
+        ],
+        "title": "CumpleanioResponse"
+      },
+      "CuponResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "porcentaje_descuento": {
+            "type": "number",
+            "title": "Porcentaje Descuento"
+          },
+          "tope_descuento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Descuento"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires"
+          },
+          "origen": {
+            "type": "string",
+            "title": "Origen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "title",
+          "porcentaje_descuento",
+          "tope_descuento",
+          "status",
+          "expires",
+          "origen"
+        ],
+        "title": "CuponResponse",
+        "description": "Forma que consume la wallet de cupones del frontend."
       },
       "DetalleCreate": {
         "properties": {
@@ -1252,37 +6393,103 @@
         ],
         "title": "DetalleResponse"
       },
-      "FacebookCredentials": {
+      "EnviarRequest": {
         "properties": {
-          "access_token": {
-            "type": "string",
-            "title": "Access Token",
-            "examples": [
-              "EAABsbCS..."
-            ]
+          "programada_para": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programada Para"
           }
         },
         "type": "object",
-        "required": [
-          "access_token"
-        ],
-        "title": "FacebookCredentials"
+        "title": "EnviarRequest"
       },
-      "GoogleCredentials": {
+      "EnvioMasivoIn": {
         "properties": {
-          "id_token": {
-            "type": "string",
-            "title": "Id Token",
-            "examples": [
-              "eyJhbGciOiJSUzI1NiIs..."
-            ]
+          "plantilla_id": {
+            "type": "integer",
+            "title": "Plantilla Id"
+          },
+          "audiencia": {
+            "$ref": "#/components/schemas/Audiencia"
+          },
+          "valores_fijos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Valores Fijos"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
           }
         },
         "type": "object",
         "required": [
-          "id_token"
+          "plantilla_id",
+          "audiencia"
         ],
-        "title": "GoogleCredentials"
+        "title": "EnvioMasivoIn"
+      },
+      "EstadoSocioRequest": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "DESCONOCIDO",
+              "VALIDO",
+              "INVALIDO",
+              "BAJA"
+            ],
+            "title": "Estado"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "motivo"
+        ],
+        "title": "EstadoSocioRequest"
+      },
+      "EtiquetaConteoResponse": {
+        "properties": {
+          "etiqueta": {
+            "type": "string",
+            "title": "Etiqueta"
+          },
+          "socios": {
+            "type": "integer",
+            "title": "Socios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etiqueta",
+          "socios"
+        ],
+        "title": "EtiquetaConteoResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1296,6 +6503,446 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "JugarResponse": {
+        "properties": {
+          "coupon": {
+            "$ref": "#/components/schemas/CuponResponse"
+          },
+          "saldo": {
+            "type": "integer",
+            "title": "Saldo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "coupon",
+          "saldo"
+        ],
+        "title": "JugarResponse"
+      },
+      "MaquinaResponse": {
+        "properties": {
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost",
+          "enabled"
+        ],
+        "title": "MaquinaResponse"
+      },
+      "MensajePruebaRequest": {
+        "properties": {
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono",
+            "description": "Por defecto, el n\u00famero de prueba configurado"
+          },
+          "plantilla_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plantilla Id",
+            "description": "Plantilla local; si no se indica se usa hello_world (en_US)"
+          }
+        },
+        "type": "object",
+        "title": "MensajePruebaRequest"
+      },
+      "MovimientoResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "puntos": {
+            "type": "integer",
+            "title": "Puntos"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "puntos",
+          "descripcion",
+          "fecha"
+        ],
+        "title": "MovimientoResponse"
+      },
+      "PerfilSocioResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "resumen": {
+            "type": "string",
+            "title": "Resumen"
+          },
+          "etiquetas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Etiquetas"
+          },
+          "categorias_favoritas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categorias Favoritas"
+          },
+          "productos_favoritos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Productos Favoritos"
+          },
+          "ventas_analizadas": {
+            "type": "integer",
+            "title": "Ventas Analizadas"
+          },
+          "productos_analizados": {
+            "type": "integer",
+            "title": "Productos Analizados"
+          },
+          "periodo_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodo Desde"
+          },
+          "periodo_hasta": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodo Hasta"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "generado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generado En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "resumen",
+          "etiquetas",
+          "categorias_favoritas",
+          "productos_favoritos",
+          "ventas_analizadas",
+          "productos_analizados",
+          "periodo_desde",
+          "periodo_hasta",
+          "modelo",
+          "generado_en"
+        ],
+        "title": "PerfilSocioResponse"
+      },
+      "PlantillaIn": {
+        "properties": {
+          "nombre_meta": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Nombre Meta"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "MARKETING",
+              "UTILITY"
+            ],
+            "title": "Categoria",
+            "default": "MARKETING"
+          },
+          "idioma": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Idioma",
+            "default": "es_AR"
+          },
+          "encabezado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encabezado"
+          },
+          "cuerpo": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Cuerpo"
+          },
+          "pie": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pie"
+          },
+          "botones": {
+            "items": {
+              "$ref": "#/components/schemas/Boton"
+            },
+            "type": "array",
+            "title": "Botones"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/Variable"
+            },
+            "type": "array",
+            "title": "Variables"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre_meta",
+          "nombre",
+          "cuerpo"
+        ],
+        "title": "PlantillaIn"
+      },
+      "PlantillaResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre_meta": {
+            "type": "string",
+            "title": "Nombre Meta"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "idioma": {
+            "type": "string",
+            "title": "Idioma"
+          },
+          "encabezado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encabezado"
+          },
+          "cuerpo": {
+            "type": "string",
+            "title": "Cuerpo"
+          },
+          "pie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pie"
+          },
+          "botones": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Botones"
+          },
+          "variables": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "motivo_rechazo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Rechazo"
+          },
+          "meta_template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta Template Id"
+          },
+          "origen": {
+            "type": "string",
+            "title": "Origen"
+          },
+          "archivada": {
+            "type": "boolean",
+            "title": "Archivada"
+          },
+          "creado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creado Por"
+          },
+          "creado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creado En"
+          },
+          "actualizado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actualizado En"
+          },
+          "campanias": {
+            "type": "integer",
+            "title": "Campanias",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre_meta",
+          "nombre",
+          "categoria",
+          "idioma",
+          "encabezado",
+          "cuerpo",
+          "pie",
+          "botones",
+          "variables",
+          "estado",
+          "motivo_rechazo",
+          "meta_template_id",
+          "origen",
+          "archivada",
+          "creado_por",
+          "creado_en"
+        ],
+        "title": "PlantillaResponse"
+      },
+      "PorVencer": {
+        "properties": {
+          "puntos": {
+            "type": "integer",
+            "title": "Puntos"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "puntos",
+          "fecha"
+        ],
+        "title": "PorVencer"
       },
       "PreguntaCreate": {
         "properties": {
@@ -1361,6 +7008,76 @@
           "valor"
         ],
         "title": "PreguntaUpdate"
+      },
+      "RankingComprasResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "nombre_apellido": {
+            "type": "string",
+            "title": "Nombre Apellido"
+          },
+          "dni": {
+            "type": "string",
+            "title": "Dni"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "cantidad_compras": {
+            "type": "integer",
+            "title": "Cantidad Compras"
+          },
+          "total_compras": {
+            "type": "string",
+            "title": "Total Compras"
+          },
+          "ultima_compra": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Compra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "nombre_apellido",
+          "dni",
+          "telefono",
+          "email",
+          "cantidad_compras",
+          "total_compras",
+          "ultima_compra"
+        ],
+        "title": "RankingComprasResponse"
       },
       "RegisterRequest": {
         "properties": {
@@ -1428,6 +7145,191 @@
           "dni"
         ],
         "title": "RegisterRequest"
+      },
+      "ReglaCreate": {
+        "properties": {
+          "monto_por_punto": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Monto Por Punto"
+          },
+          "multiplicador": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Multiplicador",
+            "default": "1"
+          },
+          "tope_por_compra": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Por Compra"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "monto_por_punto",
+          "vigente_desde",
+          "motivo"
+        ],
+        "title": "ReglaCreate"
+      },
+      "ReglaResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "monto_por_punto": {
+            "type": "number",
+            "title": "Monto Por Punto"
+          },
+          "multiplicador": {
+            "type": "number",
+            "title": "Multiplicador"
+          },
+          "tope_por_compra": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Por Compra"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "creado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creado Por"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "monto_por_punto",
+          "multiplicador",
+          "tope_por_compra",
+          "vigente_desde",
+          "vigente_hasta",
+          "motivo",
+          "creado_por"
+        ],
+        "title": "ReglaResponse"
+      },
+      "ReglaVigenteResponse": {
+        "properties": {
+          "monto_por_punto": {
+            "type": "number",
+            "title": "Monto Por Punto"
+          },
+          "multiplicador": {
+            "type": "number",
+            "title": "Multiplicador"
+          },
+          "tope_por_compra": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tope Por Compra"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "monto_por_punto",
+          "multiplicador",
+          "tope_por_compra",
+          "vigente_desde"
+        ],
+        "title": "ReglaVigenteResponse"
+      },
+      "SaldoSocioResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "saldo": {
+            "type": "integer",
+            "title": "Saldo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "saldo"
+        ],
+        "title": "SaldoSocioResponse"
       },
       "SocioCreate": {
         "properties": {
@@ -1499,6 +7401,76 @@
         ],
         "title": "SocioCreate"
       },
+      "SocioPorPreferenciaResponse": {
+        "properties": {
+          "socio_id": {
+            "type": "integer",
+            "title": "Socio Id"
+          },
+          "nombre_apellido": {
+            "type": "string",
+            "title": "Nombre Apellido"
+          },
+          "dni": {
+            "type": "string",
+            "title": "Dni"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "relevancia": {
+            "type": "integer",
+            "title": "Relevancia"
+          },
+          "coincidencias": {
+            "items": {
+              "$ref": "#/components/schemas/Coincidencia"
+            },
+            "type": "array",
+            "title": "Coincidencias"
+          },
+          "perfil_generado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Perfil Generado En"
+          },
+          "lugar_principal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar Principal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "socio_id",
+          "nombre_apellido",
+          "dni",
+          "telefono",
+          "email",
+          "relevancia",
+          "coincidencias",
+          "perfil_generado_en"
+        ],
+        "title": "SocioPorPreferenciaResponse"
+      },
       "SocioResponse": {
         "properties": {
           "nombre_apellido": {
@@ -1564,6 +7536,32 @@
           "id": {
             "type": "integer",
             "title": "Id"
+          },
+          "es_admin": {
+            "type": "boolean",
+            "title": "Es Admin",
+            "default": false
+          },
+          "saldo_puntos": {
+            "type": "integer",
+            "title": "Saldo Puntos",
+            "default": 0
+          },
+          "whatsapp_estado": {
+            "type": "string",
+            "title": "Whatsapp Estado",
+            "default": "DESCONOCIDO"
+          },
+          "whatsapp_estado_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Estado Motivo"
           }
         },
         "type": "object",
@@ -1634,10 +7632,73 @@
               }
             ],
             "title": "Dni"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "examples": [
+              "s3cr3tPass!"
+            ]
           }
         },
         "type": "object",
         "title": "SocioUpdate"
+      },
+      "Tarifas": {
+        "properties": {
+          "marketing": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing"
+          },
+          "utility": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "moneda": {
+            "type": "string",
+            "maxLength": 5,
+            "title": "Moneda",
+            "default": "USD"
+          }
+        },
+        "type": "object",
+        "title": "Tarifas"
       },
       "TokenResponse": {
         "properties": {
@@ -1661,6 +7722,46 @@
           "socio_id"
         ],
         "title": "TokenResponse"
+      },
+      "ValidarCuponResponse": {
+        "properties": {
+          "valido": {
+            "type": "boolean",
+            "title": "Valido"
+          },
+          "descuento": {
+            "type": "number",
+            "title": "Descuento",
+            "default": 0
+          },
+          "porcentaje_descuento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porcentaje Descuento"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valido"
+        ],
+        "title": "ValidarCuponResponse"
       },
       "ValidationError": {
         "properties": {
@@ -1694,6 +7795,80 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Variable": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "N"
+          },
+          "en": {
+            "type": "string",
+            "enum": [
+              "cuerpo",
+              "encabezado"
+            ],
+            "title": "En",
+            "default": "cuerpo"
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "campo",
+              "texto_fijo"
+            ],
+            "title": "Origen"
+          },
+          "campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          },
+          "ejemplo": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Ejemplo",
+            "default": ""
+          },
+          "defecto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defecto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "origen"
+        ],
+        "title": "Variable"
       },
       "VentaCreate": {
         "properties": {
@@ -1757,6 +7932,35 @@
             },
             "type": "array",
             "title": "Detalles"
+          },
+          "cupon_codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cupon Codigo",
+            "examples": [
+              "K7M3PQ9X"
+            ]
+          },
+          "beneficio_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficio Id",
+            "examples": [
+              3
+            ]
           }
         },
         "type": "object",
@@ -1765,6 +7969,157 @@
           "importe"
         ],
         "title": "VentaCreate"
+      },
+      "VentaCreateResponse": {
+        "properties": {
+          "socio_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Socio Id",
+            "examples": [
+              1
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha",
+            "examples": [
+              "2024-06-15T20:30:00"
+            ]
+          },
+          "lugar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar",
+            "examples": [
+              "Local Palermo"
+            ]
+          },
+          "importe": {
+            "type": "string",
+            "title": "Importe",
+            "examples": [
+              [
+                "700.00"
+              ]
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/DetalleResponse"
+            },
+            "type": "array",
+            "title": "Detalles",
+            "default": []
+          },
+          "descuento": {
+            "type": "string",
+            "title": "Descuento",
+            "default": "0"
+          },
+          "puntos_generados": {
+            "type": "integer",
+            "title": "Puntos Generados",
+            "default": 0
+          },
+          "puntos_canjeados": {
+            "type": "integer",
+            "title": "Puntos Canjeados",
+            "default": 0
+          },
+          "saldo_puntos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saldo Puntos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "importe",
+          "id"
+        ],
+        "title": "VentaCreateResponse"
+      },
+      "VentaDetailResponse": {
+        "properties": {
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "producto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Producto"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categoria",
+          "producto",
+          "subtotal",
+          "cantidad"
+        ],
+        "title": "VentaDetailResponse"
       },
       "VentaResponse": {
         "properties": {
@@ -1890,6 +8245,48 @@
         },
         "type": "object",
         "title": "VentaUpdate"
+      },
+      "VistaPreviaRequest": {
+        "properties": {
+          "socio_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Socio Id"
+          },
+          "valores_fijos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Valores Fijos"
+          }
+        },
+        "type": "object",
+        "title": "VistaPreviaRequest"
+      },
+      "VistaPreviaResponse": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "parametros": {
+            "type": "object",
+            "title": "Parametros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "parametros"
+        ],
+        "title": "VistaPreviaResponse"
       }
     },
     "securitySchemes": {

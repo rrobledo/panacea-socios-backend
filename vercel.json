@@ -19,6 +19,10 @@
     {
       "path": "/jobs/perfiles",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/jobs/whatsapp",
+      "schedule": "*/5 * * * *"
     }
   ]
 }

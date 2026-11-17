@@ -38,5 +38,7 @@ class SocioResponse(SocioBase):
     # Solo informativo para la UI; el backend valida el rol con require_admin
     es_admin: bool = False
     saldo_puntos: int = 0
+    whatsapp_estado: str = "DESCONOCIDO"
+    whatsapp_estado_motivo: str | None = None
 
     model_config = {"from_attributes": True}

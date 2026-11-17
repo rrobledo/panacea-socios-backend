@@ -12,6 +12,8 @@ from app.models.socio import Socio
 from app.schemas.perfil import PerfilSocioResponse
 from app.services.puntos import error as error_negocio
 from app.schemas.socio import SocioCreate, SocioResponse, SocioUpdate
+from app.services.whatsapp.config import obtener_config as whatsapp_config
+from app.services.whatsapp.estados import al_cambiar_telefono
 
 router = APIRouter(prefix="/socios", tags=["Socios"])
 
@@ -50,6 +52,7 @@ def create_socio(
 ):
     """Crea un nuevo socio. Requiere autenticación. DNI y email deben ser únicos."""
     socio = Socio(**body.model_dump())
+    al_cambiar_telefono(socio, whatsapp_config(db).prefijo_pais)
     db.add(socio)
     try:
         db.commit()
@@ -90,8 +93,11 @@ def update_socio(
     data = body.model_dump(exclude_unset=True)
     if "password" in data:
         socio.password_hash = hash_password(data.pop("password"))
+    telefono_anterior = socio.telefono
     for field, value in data.items():
         setattr(socio, field, value)
+    if "telefono" in data and data["telefono"] != telefono_anterior:
+        al_cambiar_telefono(socio, whatsapp_config(db).prefijo_pais)
     try:
         db.commit()
         db.refresh(socio)

@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     admin_emails: str = ""
     # Vercel Cron envía "Authorization: Bearer $CRON_SECRET" a /jobs/diario
     cron_secret: str = ""
+    # Service tokens para invocar procesos por API desde otros sistemas (p. ej. POST /whatsapp/lotes/procesar).
+    # Separados por coma: permite rotar (agregar el nuevo, actualizar el cliente, quitar el viejo) sin cortar el servicio.
+    service_tokens: str = ""
     # Perfiles de preferencias con IA (/jobs/perfiles). Sin API key el proceso queda desactivado.
     anthropic_api_key: str = ""
     perfiles_activo: bool = True
@@ -15,6 +18,9 @@ class Settings(BaseSettings):
     perfiles_meses_historia: int = 12
     perfiles_max_por_lote: int = 500
     perfiles_max_productos: int = 100
+    # WhatsApp Cloud API: clave Fernet para cifrar los secretos guardados en la base.
+    # Si está vacía se deriva de SECRET_KEY (rotar SECRET_KEY dejaría ilegibles los secretos).
+    whatsapp_encryption_key: str = ""
     base_url: str = "http://localhost:8000"
     frontend_urls: str = ""
     google_client_id: str = ""
@@ -31,6 +37,10 @@ class Settings(BaseSettings):
     @property
     def admin_emails_set(self) -> set[str]:
         return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
+
+    @property
+    def service_tokens_list(self) -> list[str]:
+        return [t.strip() for t in self.service_tokens.split(",") if t.strip()]
 
     @property
     def frontend_urls_set(self) -> set[str]:

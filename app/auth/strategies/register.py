@@ -9,6 +9,7 @@ from app.auth.utils import hash_password
 from app.database import get_db
 from app.models.socio import Socio
 from app.schemas.auth import RegisterRequest
+from app.services.whatsapp.telefonos import normalizar
 
 
 class RegisterStrategy(BaseStrategy):
@@ -25,6 +26,7 @@ class RegisterStrategy(BaseStrategy):
                 fecha_nacimiento=body.fecha_nacimiento,
                 password_hash=hash_password(body.password),
                 email_verified=False,
+                whatsapp_telefono_normalizado=normalizar(body.telefono),
             )
             db.add(socio)
             try:

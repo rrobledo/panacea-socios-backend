@@ -3,6 +3,9 @@ from app.models.pregunta import PreguntaPorSocio, ClavePregunta
 from app.models.venta import RegistroVenta, DetalleRegistroVenta
 from app.models.puntos import Beneficio, Canje, ConfigPrograma, MovimientoPuntos, ReglaPuntos
 from app.models.perfil import LotePerfilItem, LotePerfiles, PerfilSocio
+from app.models.whatsapp import (
+    WhatsappCampania, WhatsappConfiguracion, WhatsappEvento, WhatsappMensaje, WhatsappPlantilla,
+)
 
 __all__ = [
     "Socio",
@@ -18,4 +21,9 @@ __all__ = [
     "PerfilSocio",
     "LotePerfiles",
     "LotePerfilItem",
+    "WhatsappConfiguracion",
+    "WhatsappPlantilla",
+    "WhatsappCampania",
+    "WhatsappMensaje",
+    "WhatsappEvento",
 ]

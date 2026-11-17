@@ -393,6 +393,48 @@ A Claude solo se le envían productos, categorías, cantidades y fechas, nunca d
     etiqueta, producto o categoría (sin distinguir acentos), ordenados por relevancia.
   - `GET /reportes/preferencias/etiquetas`: etiquetas existentes con su cantidad de socios.
 
+## Campañas de WhatsApp (Cloud API de Meta)
+
+Plantillas con variables tomadas de los datos del socio, campañas por preferencia / todos / cumpleaños /
+lista manual, envíos masivos, seguimiento de estados (enviado, entregado, leído, fallido) por webhook y
+reportes. Todo requiere un usuario admin salvo el webhook.
+
+- **Configuración**: se carga desde la app (`/whatsapp/configuracion`, solo admins): versión de Graph API,
+  access token permanente, app secret, Phone number ID, WABA ID, App ID, verify token, tamaño de lote,
+  palabras de baja, códigos de error que invalidan el número y tarifas. Los secretos se guardan cifrados
+  (Fernet) con `WHATSAPP_ENCRYPTION_KEY`; si no está definida se deriva de `SECRET_KEY` (rotarla dejaría
+  ilegibles los secretos, así que en producción conviene definir la variable dedicada:
+  `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
+  `activo = false` frena todos los envíos de inmediato.
+- **Webhook en Meta**: URL `https://<host>/whatsapp/webhook` (la pantalla de configuración la muestra) y el
+  verify token configurado. Suscribirse a `messages` y `message_template_status_update`. Las
+  notificaciones se validan con `X-Hub-Signature-256` (app secret) y se guardan en `whatsapp_eventos`.
+- **Envío**: al iniciar una campaña se congela la audiencia en `whatsapp_mensajes` (PENDIENTE) y se envía el
+  primer lote. El resto lo envían `GET /jobs/whatsapp` (Vercel Cron cada 5 minutos, requiere plan Pro; en
+  Hobby se puede llamar desde un cron externo con `CRON_SECRET`) y el botón "Procesar lote" del detalle de
+  la campaña. Los límites de tasa se reintentan (hasta 3 veces); un token inválido (190) pausa las
+  campañas en curso.
+- **Procesar lotes desde otro sistema** (cron externo, worker, n8n…): `POST /whatsapp/lotes/procesar`
+  con un *service token* en `Authorization: Bearer <token>` o `X-Service-Token: <token>`. Los tokens
+  válidos van en `SERVICE_TOKENS` (separados por coma, de 32 caracteres o más; para rotar se agrega el
+  nuevo, se actualiza el cliente y se quita el viejo). Sin tokens configurados responde 503, con un token
+  inválido 401. Parámetros opcionales: `campania_id`, `limite` (1–500) y `respetar_pausa` (true). Llamarlo
+  mientras la respuesta tenga `pendientes > 0`. Generar un token:
+  `python -c "import secrets; print(secrets.token_urlsafe(48))"`
+
+  ```bash
+  curl -X POST -H "Authorization: Bearer $SERVICE_TOKEN" https://<host>/whatsapp/lotes/procesar
+  ```
+- **Calidad del número**: `socios.whatsapp_estado` = `DESCONOCIDO` / `VALIDO` (entregado) / `INVALIDO`
+  (error 131026 u otros configurados) / `BAJA` (respondió BAJA o error 131050). Los inválidos y, en
+  marketing, los dados de baja se excluyen de las campañas. Al cambiar el teléfono vuelve a `DESCONOCIDO`.
+- **Endpoints**: `/whatsapp/configuracion`, `/whatsapp/plantillas`, `/whatsapp/campanias`,
+  `/whatsapp/envios-masivos`, `/whatsapp/mensajes`, `/whatsapp/reportes/resumen`,
+  `/whatsapp/reportes/socios-no-contactables`, `/whatsapp/socios/{id}/estado`, `/whatsapp/webhook`.
+- Guía paso a paso para configurar la cuenta de Meta: artefacto "WhatsApp Cloud API" (Portfolio, App,
+  número, webhook, método de pago, token permanente, plantillas). La documentación oficial en
+  developers.facebook.com/docs/whatsapp tiene precedencia.
+
 ### Pruebas
 
 Requieren un PostgreSQL **local** (las pruebas borran el esquema):

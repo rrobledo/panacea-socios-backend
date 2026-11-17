@@ -13,6 +13,9 @@ from app.config import settings
 from app.database import get_db
 from app.services import perfiles as perfiles_svc
 from app.services import puntos as svc
+from app.services.whatsapp import envio as whatsapp_envio
+from app.services.whatsapp.config import obtener_config as whatsapp_config
+from app.services.whatsapp.meta_client import MetaClient, get_meta_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/jobs", tags=["Jobs"], include_in_schema=False)
@@ -75,4 +78,12 @@ def job_perfiles(db: Session = Depends(get_db), client=Depends(get_anthropic_cli
             lote_enviado = {"batch_id": lote.batch_id, "socios": lote.socios}
     resultado = {"activo": True, **resultado, "lote_enviado": lote_enviado}
     logger.info("Job de perfiles: %s", resultado)
+    return resultado
+
+
+@router.get("/whatsapp", dependencies=[Depends(_check_cron_secret)])
+def job_whatsapp(db: Session = Depends(get_db), client: MetaClient = Depends(get_meta_client)):
+    """Campañas de WhatsApp: inicia las programadas cuya hora llegó y envía un lote de mensajes pendientes."""
+    resultado = whatsapp_envio.ejecutar_ciclo(db, client, whatsapp_config(db))
+    logger.info("Job de WhatsApp: %s", resultado)
     return resultado
