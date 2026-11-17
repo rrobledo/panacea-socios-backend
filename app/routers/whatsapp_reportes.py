@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import require_admin
+from app.auth import passport
 from app.database import get_db
 from app.models.socio import Socio
 from app.models.whatsapp import EstadoMensaje
@@ -96,7 +96,7 @@ def mensajes(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Mensajes (campañas, masivos y pruebas), más recientes primero. Fechas en hora de Argentina."""
     return consultar_mensajes(db, socio_id, campania_id, estado, error_codigo, desde, hasta, q, skip, limit)
@@ -109,7 +109,7 @@ def resumen(
     desde: date | None = None,
     hasta: date | None = None,
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Totales, tasas, campañas por estado, serie diaria, top campañas por lectura, top errores y costos
     del período (por defecto, los últimos 30 días)."""
@@ -204,7 +204,7 @@ def no_contactables(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Socios a los que no se les puede enviar WhatsApp, con su motivo, fecha y último error.
     Con `lugar`, solo los de esa sucursal principal."""
@@ -234,12 +234,12 @@ def no_contactables(
 
 @router.put("/socios/{socio_id}/estado", summary="Cambiar el estado de WhatsApp de un socio")
 def cambiar_estado_socio(socio_id: int, body: EstadoSocioRequest, db: Session = Depends(get_db),
-                         admin: Socio = Depends(require_admin)):
+                         usuario: Socio = passport.authenticate("jwt")):
     """Revisión manual (p. ej. restablecer a DESCONOCIDO tras corregir el número). El motivo es obligatorio."""
     socio = db.get(Socio, socio_id)
     if socio is None:
         raise error("SOCIO_NO_ENCONTRADO", "Socio no encontrado", status.HTTP_404_NOT_FOUND)
-    cambiar(socio, body.estado, f"{body.motivo.strip()} ({admin.email})")
+    cambiar(socio, body.estado, f"{body.motivo.strip()} ({usuario.email})")
     db.commit()
     return {"socio_id": socio.id, "whatsapp_estado": socio.whatsapp_estado,
             "whatsapp_estado_motivo": socio.whatsapp_estado_motivo,

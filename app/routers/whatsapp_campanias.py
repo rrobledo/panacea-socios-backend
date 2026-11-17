@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import require_admin
+from app.auth import passport
 from app.auth.service_token import require_service_token
 from app.database import get_db
 from app.models.socio import Socio
@@ -100,7 +100,7 @@ def listar(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Campañas (más recientes primero) con sus contadores y tasas."""
     q = db.query(WhatsappCampania)
@@ -118,14 +118,14 @@ def listar(
 
 
 @router.post("/campanias", status_code=status.HTTP_201_CREATED, summary="Crear campaña (BORRADOR)")
-def crear(body: CampaniaIn, db: Session = Depends(get_db), admin: Socio = Depends(require_admin)):
+def crear(body: CampaniaIn, db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt")):
     """Crea una campaña en BORRADOR con una plantilla APROBADA y una audiencia
     (PREFERENCIA, TODOS, CUMPLEANIOS o MANUAL)."""
     _plantilla_aprobada(db, body.plantilla_id)
     c = WhatsappCampania(
         nombre=body.nombre.strip(), descripcion=body.descripcion, tipo=TipoCampania.CAMPANIA,
         plantilla_id=body.plantilla_id, audiencia=_audiencia_json(body.audiencia),
-        valores_fijos=body.valores_fijos, estado=EstadoCampania.BORRADOR, creado_por=admin.email,
+        valores_fijos=body.valores_fijos, estado=EstadoCampania.BORRADOR, creado_por=usuario.email,
     )
     db.add(c)
     db.commit()
@@ -142,7 +142,7 @@ def audiencia_previa(
     skip: int = Body(0, ge=0),
     limit: int = Body(50, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Enviables, excluidos por motivo, 5 mensajes de muestra y costo estimado, para el armado de campañas."""
     p = _plantilla_aprobada(db, plantilla_id)
@@ -150,7 +150,7 @@ def audiencia_previa(
 
 
 @router.get("/campanias/{campania_id}", summary="Detalle de campaña")
-def detalle(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def detalle(campania_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     c = _get(db, campania_id)
     d = _dict(c, metricas.contadores_campanias(db, [c.id]).get(c.id))
     p = c.plantilla
@@ -159,7 +159,7 @@ def detalle(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(
 
 
 @router.put("/campanias/{campania_id}", summary="Editar campaña en BORRADOR")
-def editar(campania_id: int, body: CampaniaIn, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def editar(campania_id: int, body: CampaniaIn, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     c = _get(db, campania_id)
     if c.estado != EstadoCampania.BORRADOR:
         raise error("CAMPANIA_NO_EDITABLE", "Solo se editan campañas en borrador", status.HTTP_409_CONFLICT)
@@ -179,7 +179,7 @@ def audiencia(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Enviables y excluidos (SIN_TELEFONO, TELEFONO_INVALIDO, NUMERO_INVALIDO, BAJA, DUPLICADO, EXCLUIDO_MANUAL)."""
     c = _get(db, campania_id)
@@ -187,7 +187,7 @@ def audiencia(
 
 
 @router.get("/campanias/{campania_id}/vista-previa", summary="Vista previa de la campaña")
-def vista_previa(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def vista_previa(campania_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     """Hasta 5 mensajes personalizados de muestra, total de enviables y costo estimado."""
     c = _get(db, campania_id)
     return _previa(db, c.plantilla, c.audiencia, c.valores_fijos, 0, 0)
@@ -208,7 +208,7 @@ def _iniciar_y_procesar(db: Session, client: MetaClient, campania_id: int, progr
 
 @router.post("/campanias/{campania_id}/enviar", summary="Iniciar el envío de la campaña")
 def enviar(campania_id: int, body: EnviarRequest = Body(default_factory=EnviarRequest),
-           db: Session = Depends(get_db), _: Socio = Depends(require_admin),
+           db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt"),
            client: MetaClient = Depends(get_meta_client)):
     """Congela la audiencia (un mensaje PENDIENTE por destinatario), pasa la campaña a EN_CURSO y envía el
     primer lote. Con `programada_para` futura queda PROGRAMADA. 409 si ya no está en BORRADOR,
@@ -218,7 +218,7 @@ def enviar(campania_id: int, body: EnviarRequest = Body(default_factory=EnviarRe
 
 
 @router.post("/campanias/{campania_id}/procesar", summary="Procesar el siguiente lote")
-def procesar(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin),
+def procesar(campania_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt"),
              client: MetaClient = Depends(get_meta_client)):
     """Envía hasta un lote de mensajes pendientes de esta campaña (sin esperar la próxima invocación remota)."""
     c = _get(db, campania_id)
@@ -230,7 +230,7 @@ def procesar(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends
 
 
 def _accion(accion: str):
-    def handler(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+    def handler(campania_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
         c = envio.cambiar_estado(db, _get(db, campania_id), accion)
         return _dict(c, metricas.contadores_campanias(db, [c.id]).get(c.id))
     handler.__name__ = f"{accion}_campania"
@@ -243,7 +243,7 @@ router.post("/campanias/{campania_id}/cancelar", summary="Cancelar campaña (los
 
 
 @router.post("/envios-masivos", summary="Mensaje masivo rápido")
-def envio_masivo(body: EnvioMasivoIn, db: Session = Depends(get_db), admin: Socio = Depends(require_admin),
+def envio_masivo(body: EnvioMasivoIn, db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt"),
                  client: MetaClient = Depends(get_meta_client)):
     """Crea e inicia en un paso una campaña de tipo MASIVO con nombre automático."""
     requerir_config_activa(db)
@@ -251,7 +251,7 @@ def envio_masivo(body: EnvioMasivoIn, db: Session = Depends(get_db), admin: Soci
     c = WhatsappCampania(
         nombre=f"Envío masivo {datetime.now(ZoneInfo('America/Argentina/Cordoba')).strftime('%d/%m/%Y %H:%M')}", descripcion=body.descripcion,
         tipo=TipoCampania.MASIVO, plantilla_id=body.plantilla_id, audiencia=_audiencia_json(body.audiencia),
-        valores_fijos=body.valores_fijos, estado=EstadoCampania.BORRADOR, creado_por=admin.email,
+        valores_fijos=body.valores_fijos, estado=EstadoCampania.BORRADOR, creado_por=usuario.email,
     )
     db.add(c)
     db.commit()
@@ -275,7 +275,7 @@ def mensajes_campania(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     from app.routers.whatsapp_reportes import consultar_mensajes
     _get(db, campania_id)

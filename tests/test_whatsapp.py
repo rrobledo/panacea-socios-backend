@@ -665,3 +665,22 @@ def test_procesar_lotes_campania_inexistente_e_inactivo(client, admin, configura
 
 def test_ya_no_hay_cron_de_whatsapp(client):
     assert client.get("/jobs/whatsapp", headers={"Authorization": "Bearer cron-test"}).status_code == 404
+
+
+def test_usuario_comun_usa_whatsapp_pero_no_la_configuracion(client, admin, db, crear_socio, configurado, meta):
+    p = crear_plantilla(client, admin, db)
+    usuario = crear_socio()  # no está en ADMIN_EMAILS
+    socio_con(db, crear_socio, "351 555-9501")
+    h = auth(usuario)
+    for ruta in ("/whatsapp/plantillas", "/whatsapp/campanias", "/whatsapp/mensajes",
+                 "/whatsapp/reportes/resumen", "/whatsapp/reportes/socios-no-contactables", "/whatsapp/plantillas/campos"):
+        assert client.get(ruta, headers=h).status_code == 200, ruta
+    c = client.post("/whatsapp/campanias", json={"nombre": "X", "plantilla_id": p["id"], "audiencia": {"tipo": "TODOS"}}, headers=h)
+    assert c.status_code == 201 and c.json()["creado_por"] == usuario.email
+    assert client.post(f"/whatsapp/campanias/{c.json()['id']}/enviar", json={}, headers=h).json()["estado"] == "FINALIZADA"
+    # La configuración (tokens de Meta) sigue siendo solo para admins
+    assert client.get("/whatsapp/configuracion", headers=h).status_code == 403
+    assert client.put("/whatsapp/configuracion", json=CONFIG, headers=h).status_code == 403
+    assert client.post("/whatsapp/configuracion/probar", headers=h).status_code == 403
+    # Sin sesión, nada
+    assert client.get("/whatsapp/campanias").status_code == 401

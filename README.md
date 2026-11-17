@@ -397,7 +397,8 @@ A Claude solo se le envían productos, categorías, cantidades y fechas, nunca d
 
 Plantillas con variables tomadas de los datos del socio, campañas por preferencia / todos / cumpleaños /
 lista manual, envíos masivos, seguimiento de estados (enviado, entregado, leído, fallido) por webhook y
-reportes. Todo requiere un usuario admin salvo el webhook.
+reportes. Lo usa cualquier usuario autenticado (igual que los demás reportes), salvo la configuración
+de Meta, que es solo para admins; el webhook y `/whatsapp/lotes/procesar` no usan sesión de usuario.
 
 - **Configuración**: se carga desde la app (`/whatsapp/configuracion`, solo admins): versión de Graph API,
   access token permanente, app secret, Phone number ID, WABA ID, App ID, verify token, tamaño de lote,

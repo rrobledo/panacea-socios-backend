@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import require_admin
+from app.auth import passport
 from app.database import get_db
 from app.models.socio import Socio
 from app.models.whatsapp import EstadoPlantilla, WhatsappCampania, WhatsappPlantilla
@@ -63,7 +63,7 @@ def _guardar(db: Session) -> None:
 
 
 @router.get("/campos", summary="Campos del socio disponibles para las variables")
-def campos(_: Socio = Depends(require_admin)):
+def campos(_: Socio = passport.authenticate("jwt")):
     return catalogo()
 
 
@@ -73,7 +73,7 @@ def listar(
     categoria: str | None = None,
     incluir_archivadas: bool = False,
     db: Session = Depends(get_db),
-    _: Socio = Depends(require_admin),
+    _: Socio = passport.authenticate("jwt"),
 ):
     """Plantillas con filtros por estado y categoría, y la cantidad de campañas que usó cada una."""
     q = db.query(WhatsappPlantilla)
@@ -89,16 +89,16 @@ def listar(
 
 
 @router.get("/{plantilla_id}", response_model=PlantillaResponse, summary="Obtener plantilla")
-def obtener(plantilla_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def obtener(plantilla_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     return _resp(db, _get(db, plantilla_id))
 
 
 @router.post("", response_model=PlantillaResponse, status_code=status.HTTP_201_CREATED, summary="Crear plantilla")
-def crear(body: PlantillaIn, db: Session = Depends(get_db), admin: Socio = Depends(require_admin)):
+def crear(body: PlantillaIn, db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt")):
     """Crea una plantilla en BORRADOR. Valida las reglas de Meta (nombre, longitudes, variables)."""
     datos = _datos(body)
     _validar(datos)
-    p = WhatsappPlantilla(**datos, estado=EstadoPlantilla.BORRADOR, origen="LOCAL", creado_por=admin.email)
+    p = WhatsappPlantilla(**datos, estado=EstadoPlantilla.BORRADOR, origen="LOCAL", creado_por=usuario.email)
     db.add(p)
     _guardar(db)
     db.refresh(p)
@@ -106,7 +106,7 @@ def crear(body: PlantillaIn, db: Session = Depends(get_db), admin: Socio = Depen
 
 
 @router.put("/{plantilla_id}", response_model=PlantillaResponse, summary="Editar plantilla")
-def editar(plantilla_id: int, body: PlantillaIn, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def editar(plantilla_id: int, body: PlantillaIn, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     """Solo las plantillas en BORRADOR o RECHAZADA se editan. Las importadas aprobadas solo pueden
     cambiar el mapeo de variables (origen, campo, texto, defecto) y el nombre visible."""
     p = _get(db, plantilla_id)
@@ -136,7 +136,7 @@ def editar(plantilla_id: int, body: PlantillaIn, db: Session = Depends(get_db), 
 
 @router.post("/{plantilla_id}/copiar", response_model=PlantillaResponse, status_code=status.HTTP_201_CREATED,
              summary="Copiar plantilla")
-def copiar(plantilla_id: int, db: Session = Depends(get_db), admin: Socio = Depends(require_admin)):
+def copiar(plantilla_id: int, db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt")):
     """Crea una copia en BORRADOR con nombre `<nombre>_v2` (o el siguiente libre)."""
     p = _get(db, plantilla_id)
     base = p.nombre_meta.rsplit("_v", 1)[0] if p.nombre_meta.rsplit("_v", 1)[-1].isdigit() else p.nombre_meta
@@ -146,7 +146,7 @@ def copiar(plantilla_id: int, db: Session = Depends(get_db), admin: Socio = Depe
     copia = WhatsappPlantilla(
         nombre_meta=f"{base}_v{n}", nombre=f"{p.nombre} (copia)", categoria=p.categoria, idioma=p.idioma,
         encabezado=p.encabezado, cuerpo=p.cuerpo, pie=p.pie, botones=list(p.botones or []),
-        variables=list(p.variables or []), estado=EstadoPlantilla.BORRADOR, origen="LOCAL", creado_por=admin.email,
+        variables=list(p.variables or []), estado=EstadoPlantilla.BORRADOR, origen="LOCAL", creado_por=usuario.email,
     )
     db.add(copia)
     _guardar(db)
@@ -155,7 +155,7 @@ def copiar(plantilla_id: int, db: Session = Depends(get_db), admin: Socio = Depe
 
 
 @router.delete("/{plantilla_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Eliminar o archivar plantilla")
-def eliminar(plantilla_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin)):
+def eliminar(plantilla_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt")):
     """Si la plantilla tiene campañas o ya se envió a Meta se archiva (baja lógica); si no, se elimina."""
     p = _get(db, plantilla_id)
     if _usos(db, [p.id]).get(p.id) or p.estado != EstadoPlantilla.BORRADOR:
@@ -169,7 +169,7 @@ def eliminar(plantilla_id: int, db: Session = Depends(get_db), _: Socio = Depend
 
 @router.post("/{plantilla_id}/vista-previa", response_model=VistaPreviaResponse, summary="Vista previa de la plantilla")
 def vista_previa(plantilla_id: int, body: VistaPreviaRequest, db: Session = Depends(get_db),
-                 _: Socio = Depends(require_admin)):
+                 _: Socio = passport.authenticate("jwt")):
     """Texto final con las variables resueltas para un socio, o con los valores de ejemplo si no se indica."""
     p = _get(db, plantilla_id)
     if body.socio_id is None:
@@ -183,7 +183,7 @@ def vista_previa(plantilla_id: int, body: VistaPreviaRequest, db: Session = Depe
 
 
 @router.post("/{plantilla_id}/enviar-aprobacion", response_model=PlantillaResponse, summary="Enviar a aprobación de Meta")
-def enviar_aprobacion(plantilla_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin),
+def enviar_aprobacion(plantilla_id: int, db: Session = Depends(get_db), _: Socio = passport.authenticate("jwt"),
                       client: MetaClient = Depends(get_meta_client)):
     """Crea la plantilla en la WABA (con los ejemplos) y la deja PENDIENTE. Si Meta la rechaza en el
     momento queda RECHAZADA con el motivo; si el nombre ya existe en Meta responde 409."""
@@ -214,7 +214,7 @@ def enviar_aprobacion(plantilla_id: int, db: Session = Depends(get_db), _: Socio
 
 
 @router.post("/sincronizar", summary="Sincronizar estados e importar plantillas desde Meta")
-def sincronizar(db: Session = Depends(get_db), admin: Socio = Depends(require_admin),
+def sincronizar(db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt"),
                 client: MetaClient = Depends(get_meta_client)):
     """Actualiza el estado de las plantillas locales con el de Meta e importa las que solo existen en Meta
     (con sus variables como texto fijo hasta que alguien las mapee). Las de media o con parámetros con
@@ -244,7 +244,7 @@ def sincronizar(db: Session = Depends(get_db), admin: Socio = Depends(require_ad
             omitidas += 1
             continue
         db.add(WhatsappPlantilla(**datos, estado=estado, meta_template_id=str(t.get("id")), origen="IMPORTADA",
-                                 creado_por=admin.email))
+                                 creado_por=usuario.email))
         importadas += 1
     db.commit()
     return {"remotas": len(remotas), "actualizadas": actualizadas, "importadas": importadas, "omitidas": omitidas}
