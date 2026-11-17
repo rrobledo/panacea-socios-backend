@@ -254,7 +254,7 @@ def cambiar_estado(db: Session, campania: WhatsappCampania, accion: str) -> What
 def ejecutar_ciclo(db: Session, client: MetaClient, cfg: ConfigWhatsapp, campania_id: int | None = None,
                    limite: int | None = None, respetar_pausa: bool = True) -> dict:
     """Un ciclo de envío: inicia las campañas programadas cuya hora llegó y envía hasta un lote.
-    Lo usan el cron (/jobs/whatsapp) y la API con service token (/whatsapp/lotes/procesar)."""
+    Lo invoca remotamente otro sistema por POST /whatsapp/lotes/procesar (service token)."""
     if not cfg.configurado or not cfg.activo:
         return {"activo": False, "motivo": "WhatsApp no configurado o desactivado"}
     client.cfg = cfg

@@ -362,7 +362,7 @@ def test_envio_requiere_configuracion_activa(client, admin, db, crear_socio, met
     assert db.get(WhatsappCampania, c["id"]).estado == "BORRADOR"
 
 
-def test_envio_por_lotes_hasta_finalizar(client, admin, db, crear_socio, configurado, meta):
+def test_envio_por_lotes_hasta_finalizar(client, admin, db, crear_socio, configurado, meta, service_tokens):
     client.put("/whatsapp/configuracion", json={**CONFIG, "tamanio_lote": 2}, headers=auth(admin))
     p = crear_plantilla(client, admin, db)
     socios = [socio_con(db, crear_socio, f"351 555-30{i:02d}", nombre=f"socio{i} apellido") for i in range(5)]
@@ -375,8 +375,8 @@ def test_envio_por_lotes_hasta_finalizar(client, admin, db, crear_socio, configu
     assert meta.enviados[0][3] == [{"type": "body", "parameters": [{"type": "text", "text": "Socio0"}, {"type": "text", "text": "0"}]}]
     # doble inicio
     assert client.post(f"/whatsapp/campanias/{c['id']}/enviar", json={}, headers=auth(admin)).status_code == 409
-    # cron
-    r = client.get("/jobs/whatsapp", headers={"Authorization": "Bearer cron-test"}).json()
+    # invocación remota
+    r = client.post("/whatsapp/lotes/procesar", headers={"Authorization": f"Bearer {TOKEN_A}"}).json()
     assert r["enviados"] == 2
     r = client.post(f"/whatsapp/campanias/{c['id']}/procesar", headers=auth(admin)).json()
     assert r["estado"] == "FINALIZADA" and r["metricas"]["enviados"] == 5
@@ -433,7 +433,7 @@ def test_cancelar_a_mitad(client, admin, db, crear_socio, configurado, meta):
     assert r["metricas"]["cancelados"] == 2 and r["metricas"]["enviados"] == 1
 
 
-def test_programada(client, admin, db, crear_socio, configurado, meta):
+def test_programada(client, admin, db, crear_socio, configurado, meta, service_tokens):
     p = crear_plantilla(client, admin, db)
     socio_con(db, crear_socio)
     c = crear_campania(client, admin, p["id"], {"tipo": "TODOS"})
@@ -442,7 +442,7 @@ def test_programada(client, admin, db, crear_socio, configurado, meta):
     assert r["estado"] == "PROGRAMADA" and not meta.enviados
     db.execute(text("UPDATE whatsapp_campanias SET programada_para = now() - interval '1 minute'"))
     db.commit()
-    r = client.get("/jobs/whatsapp", headers={"Authorization": "Bearer cron-test"}).json()
+    r = client.post("/whatsapp/lotes/procesar", headers={"Authorization": f"Bearer {TOKEN_A}"}).json()
     assert r["programadas_iniciadas"] == 1 and r["enviados"] == 1
 
 
@@ -661,3 +661,7 @@ def test_procesar_lotes_campania_inexistente_e_inactivo(client, admin, configura
     client.put("/whatsapp/configuracion", json={**CONFIG, "activo": False}, headers=auth(admin))
     r = client.post("/whatsapp/lotes/procesar", headers=h).json()
     assert r["activo"] is False
+
+
+def test_ya_no_hay_cron_de_whatsapp(client):
+    assert client.get("/jobs/whatsapp", headers={"Authorization": "Bearer cron-test"}).status_code == 404

@@ -220,7 +220,7 @@ def enviar(campania_id: int, body: EnviarRequest = Body(default_factory=EnviarRe
 @router.post("/campanias/{campania_id}/procesar", summary="Procesar el siguiente lote")
 def procesar(campania_id: int, db: Session = Depends(get_db), _: Socio = Depends(require_admin),
              client: MetaClient = Depends(get_meta_client)):
-    """Envía hasta un lote de mensajes pendientes de esta campaña (no depende del cron)."""
+    """Envía hasta un lote de mensajes pendientes de esta campaña (sin esperar la próxima invocación remota)."""
     c = _get(db, campania_id)
     cfg = requerir_config_activa(db)
     client.cfg = cfg

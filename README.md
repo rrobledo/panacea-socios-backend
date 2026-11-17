@@ -410,9 +410,8 @@ reportes. Todo requiere un usuario admin salvo el webhook.
   verify token configurado. Suscribirse a `messages` y `message_template_status_update`. Las
   notificaciones se validan con `X-Hub-Signature-256` (app secret) y se guardan en `whatsapp_eventos`.
 - **Envío**: al iniciar una campaña se congela la audiencia en `whatsapp_mensajes` (PENDIENTE) y se envía el
-  primer lote. El resto lo envían `GET /jobs/whatsapp` (Vercel Cron cada 5 minutos, requiere plan Pro; en
-  Hobby se puede llamar desde un cron externo con `CRON_SECRET`) y el botón "Procesar lote" del detalle de
-  la campaña. Los límites de tasa se reintentan (hasta 3 veces); un token inválido (190) pausa las
+  primer lote. El resto lo envía un sistema externo que invoca `POST /whatsapp/lotes/procesar` (no hay
+  cron de Vercel para WhatsApp; ver abajo), además del botón "Procesar lote" del detalle de la campaña. Los límites de tasa se reintentan (hasta 3 veces); un token inválido (190) pausa las
   campañas en curso.
 - **Procesar lotes desde otro sistema** (cron externo, worker, n8n…): `POST /whatsapp/lotes/procesar`
   con un *service token* en `Authorization: Bearer <token>` o `X-Service-Token: <token>`. Los tokens
