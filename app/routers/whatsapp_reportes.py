@@ -244,3 +244,67 @@ def cambiar_estado_socio(socio_id: int, body: EstadoSocioRequest, db: Session = 
     return {"socio_id": socio.id, "whatsapp_estado": socio.whatsapp_estado,
             "whatsapp_estado_motivo": socio.whatsapp_estado_motivo,
             "whatsapp_estado_actualizado_en": _utc(socio.whatsapp_estado_actualizado_en)}
+
+
+# ── Atención humana ───────────────────────────────────────────────────────────
+
+@router.get("/reportes/atencion", summary="Atención humana: derivaciones y tiempos de respuesta")
+def atencion(
+    desde: date | None = None,
+    hasta: date | None = None,
+    db: Session = Depends(get_db),
+    _: Socio = passport.authenticate("jwt"),
+):
+    """Conversaciones derivadas a una persona en el rango (por fecha de derivación, hora de Argentina):
+    cuántas respondió una persona, mediana y percentil 90 del tiempo hasta la primera respuesta, pendientes
+    actuales, derivaciones por día y por campaña, y tokens del agente por campaña."""
+    desde, hasta = _rango(desde, hasta)
+    dia = _LOCAL.format(col="c.derivada_en") + "::date"
+    params = {"desde": desde, "hasta": hasta}
+    base = f"FROM whatsapp_conversaciones c WHERE c.derivada_en IS NOT NULL AND {dia} BETWEEN :desde AND :hasta"
+    tot = db.execute(text(f"""
+        SELECT count(*) AS derivadas,
+               count(*) FILTER (WHERE c.primera_respuesta_humana_en IS NOT NULL) AS respondidas,
+               count(*) FILTER (WHERE c.estado = 'PENDIENTE_HUMANO') AS pendientes,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM c.primera_respuesta_humana_en - c.derivada_en))
+                   FILTER (WHERE c.primera_respuesta_humana_en IS NOT NULL) AS mediana_seg,
+               percentile_cont(0.9) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM c.primera_respuesta_humana_en - c.derivada_en))
+                   FILTER (WHERE c.primera_respuesta_humana_en IS NOT NULL) AS p90_seg
+        {base}
+    """), params).mappings().one()
+    por_dia = db.execute(text(f"""
+        SELECT {dia} AS dia, count(*) AS derivadas,
+               count(*) FILTER (WHERE c.primera_respuesta_humana_en IS NOT NULL) AS respondidas,
+               count(*) FILTER (WHERE c.estado = 'PENDIENTE_HUMANO') AS pendientes
+        {base} GROUP BY 1 ORDER BY 1
+    """), params).mappings().all()
+    por_campania = db.execute(text(f"""
+        SELECT c.campania_id, cp.nombre, count(*) AS derivadas,
+               count(*) FILTER (WHERE c.estado = 'PENDIENTE_HUMANO') AS pendientes
+        FROM whatsapp_conversaciones c LEFT JOIN whatsapp_campanias cp ON cp.id = c.campania_id
+        WHERE c.derivada_en IS NOT NULL AND {dia} BETWEEN :desde AND :hasta
+        GROUP BY c.campania_id, cp.nombre ORDER BY derivadas DESC
+    """), params).mappings().all()
+    tokens = db.execute(text(f"""
+        SELECT c.campania_id, cp.nombre, count(*) AS respuestas,
+               COALESCE(sum((m.agente_meta->>'tokens_entrada')::int), 0) AS tokens_entrada,
+               COALESCE(sum((m.agente_meta->>'tokens_salida')::int), 0) AS tokens_salida
+        FROM whatsapp_conversacion_mensajes m
+        JOIN whatsapp_conversaciones c ON c.id = m.conversacion_id
+        LEFT JOIN whatsapp_campanias cp ON cp.id = c.campania_id
+        WHERE m.autor = 'AGENTE' AND m.agente_meta ? 'tokens_entrada'
+          AND {_LOCAL.format(col='m.creado_en')}::date BETWEEN :desde AND :hasta
+        GROUP BY c.campania_id, cp.nombre ORDER BY respuestas DESC
+    """), params).mappings().all()
+    pendientes_ahora = db.execute(text(
+        "SELECT count(*) FROM whatsapp_conversaciones WHERE estado = 'PENDIENTE_HUMANO'")).scalar()
+    return {
+        "desde": desde, "hasta": hasta,
+        "derivadas": tot["derivadas"], "respondidas": tot["respondidas"], "pendientes": tot["pendientes"],
+        "pendientes_ahora": pendientes_ahora,
+        "mediana_primera_respuesta_seg": round(tot["mediana_seg"]) if tot["mediana_seg"] is not None else None,
+        "p90_primera_respuesta_seg": round(tot["p90_seg"]) if tot["p90_seg"] is not None else None,
+        "por_dia": [dict(f) for f in por_dia],
+        "por_campania": [{**dict(f), "nombre": f["nombre"] or "Sin campaña (inbound)"} for f in por_campania],
+        "tokens_agente": [{**dict(f), "nombre": f["nombre"] or "Sin campaña (inbound)"} for f in tokens],
+    }

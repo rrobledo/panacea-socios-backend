@@ -10,12 +10,13 @@ from app.auth.service_token import require_service_token
 from app.database import get_db
 from app.models.socio import Socio
 from app.models.whatsapp import (
-    EstadoCampania, EstadoPlantilla, TipoCampania, WhatsappCampania, WhatsappPlantilla,
+    EstadoCampania, EstadoPlantilla, TipoCampania, WhatsappAgente, WhatsappCampania, WhatsappPlantilla,
 )
 from app.schemas.whatsapp import Audiencia, CampaniaIn, EnviarRequest, EnvioMasivoIn, _utc, a_utc_naive
 from app.services.puntos import error
 from app.services.whatsapp import audiencia as audiencia_svc
 from app.services.whatsapp import envio, metricas
+from app.services.whatsapp.plantillas import normalizar_botones, validar_accion
 from app.services.whatsapp.config import obtener_config, requerir_config_activa
 from app.services.whatsapp.meta_client import MetaClient, get_meta_client
 from app.services.whatsapp.variables import campos_usados, datos_socios, renderizar, resolver_parametros
@@ -56,7 +57,30 @@ def _dict(c: WhatsappCampania, cont: dict | None) -> dict:
         "finalizada_en": _utc(c.finalizada_en), "creado_en": _utc(c.creado_en), "creado_por": c.creado_por,
         "total_destinatarios": c.total_destinatarios, "excluidos": c.excluidos,
         "metricas": metricas.resumen(cont or {}),
+        "agente_id": c.agente_id, "contexto_agente": c.contexto_agente, "agente_activo": c.agente_activo,
+        "acciones_botones": c.acciones_botones or {},
     }
+
+
+def _agente_y_acciones(db: Session, body: CampaniaIn, plantilla: WhatsappPlantilla) -> dict:
+    """Valida el perfil de agente y las acciones de botones (solo payloads de QUICK_REPLY de la plantilla)."""
+    if body.agente_id is not None and db.get(WhatsappAgente, body.agente_id) is None:
+        raise error("AGENTE_NO_ENCONTRADO", "Perfil de agente no encontrado", status.HTTP_404_NOT_FOUND)
+    validos = {b.get("payload"): b.get("texto") for b in normalizar_botones(plantilla.botones)
+               if b.get("tipo") == "QUICK_REPLY"}
+    acciones = {}
+    errores = []
+    for payload, accion in body.acciones_botones.items():
+        if payload not in validos:
+            errores.append(f"La plantilla no tiene un botón {payload}")
+            continue
+        datos = accion.model_dump(exclude_none=True)
+        errores += validar_accion(datos, validos[payload])
+        acciones[payload] = datos
+    if errores:
+        raise error("ACCIONES_INVALIDAS", "; ".join(errores), status.HTTP_422_UNPROCESSABLE_ENTITY)
+    return {"agente_id": body.agente_id, "contexto_agente": (body.contexto_agente or "").strip() or None,
+            "agente_activo": body.agente_activo, "acciones_botones": acciones}
 
 
 def _costo(cfg, categoria: str, cantidad: int) -> dict | None:
@@ -121,11 +145,12 @@ def listar(
 def crear(body: CampaniaIn, db: Session = Depends(get_db), usuario: Socio = passport.authenticate("jwt")):
     """Crea una campaña en BORRADOR con una plantilla APROBADA y una audiencia
     (PREFERENCIA, TODOS, CUMPLEANIOS o MANUAL)."""
-    _plantilla_aprobada(db, body.plantilla_id)
+    p = _plantilla_aprobada(db, body.plantilla_id)
     c = WhatsappCampania(
         nombre=body.nombre.strip(), descripcion=body.descripcion, tipo=TipoCampania.CAMPANIA,
         plantilla_id=body.plantilla_id, audiencia=_audiencia_json(body.audiencia),
         valores_fijos=body.valores_fijos, estado=EstadoCampania.BORRADOR, creado_por=usuario.email,
+        **_agente_y_acciones(db, body, p),
     )
     db.add(c)
     db.commit()
@@ -154,7 +179,10 @@ def detalle(campania_id: int, db: Session = Depends(get_db), _: Socio = passport
     c = _get(db, campania_id)
     d = _dict(c, metricas.contadores_campanias(db, [c.id]).get(c.id))
     p = c.plantilla
-    d["plantilla"].update({"encabezado": p.encabezado, "cuerpo": p.cuerpo, "pie": p.pie, "variables": p.variables})
+    d["plantilla"].update({"encabezado": p.encabezado, "cuerpo": p.cuerpo, "pie": p.pie, "variables": p.variables,
+                           "botones": normalizar_botones(p.botones)})
+    d["conversaciones"] = metricas.conversaciones_campania(db, c.id)
+    d["botones"] = metricas.clics_por_boton(db, c, d["metricas"])
     return d
 
 
@@ -163,9 +191,11 @@ def editar(campania_id: int, body: CampaniaIn, db: Session = Depends(get_db), _:
     c = _get(db, campania_id)
     if c.estado != EstadoCampania.BORRADOR:
         raise error("CAMPANIA_NO_EDITABLE", "Solo se editan campañas en borrador", status.HTTP_409_CONFLICT)
-    _plantilla_aprobada(db, body.plantilla_id)
+    p = _plantilla_aprobada(db, body.plantilla_id)
     c.nombre, c.descripcion, c.plantilla_id = body.nombre.strip(), body.descripcion, body.plantilla_id
     c.audiencia, c.valores_fijos = _audiencia_json(body.audiencia), body.valores_fijos
+    for k, v in _agente_y_acciones(db, body, p).items():
+        setattr(c, k, v)
     c.actualizado_en = datetime.utcnow()
     db.commit()
     db.refresh(c)

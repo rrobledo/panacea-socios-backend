@@ -8,8 +8,10 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.models.socio import Socio
-from app.models.whatsapp import EstadoMensaje, WhatsappEvento, WhatsappMensaje, WhatsappPlantilla
-from app.services.whatsapp import estados
+from app.models.whatsapp import (
+    EstadoMensaje, WhatsappConversacionMensaje, WhatsappEvento, WhatsappMensaje, WhatsappPlantilla,
+)
+from app.services.whatsapp import conversaciones, estados
 from app.services.whatsapp.config import ConfigWhatsapp
 from app.services.whatsapp.plantillas import ESTADOS_META
 from app.services.whatsapp.telefonos import variantes_ar
@@ -46,7 +48,7 @@ def aplicar_estado(db: Session, st: dict, cfg: ConfigWhatsapp) -> str | None:
     """Aplica un `statuses[]` al mensaje. Devuelve un error (texto) si no se pudo procesar."""
     m = db.query(WhatsappMensaje).filter(WhatsappMensaje.wamid == st.get("id")).with_for_update().one_or_none()
     if m is None:
-        return "wamid desconocido"
+        return aplicar_estado_conversacion(db, st)
     estado, cuando = st.get("status"), _ts(st.get("timestamp"))
     if estado == "sent":
         m.enviado_en = m.enviado_en or cuando
@@ -81,26 +83,44 @@ def aplicar_estado(db: Session, st: dict, cfg: ConfigWhatsapp) -> str | None:
     return None
 
 
+def aplicar_estado_conversacion(db: Session, st: dict) -> str | None:
+    """Estados de los mensajes que mandaron el agente o un operador (no son envíos de campaña)."""
+    m = (db.query(WhatsappConversacionMensaje).filter(WhatsappConversacionMensaje.wamid == st.get("id"))
+         .with_for_update().one_or_none())
+    if m is None:
+        return "wamid desconocido"
+    nuevo = {"sent": EstadoMensaje.ENVIADO, "delivered": EstadoMensaje.ENTREGADO,
+             "read": EstadoMensaje.LEIDO, "failed": EstadoMensaje.FALLIDO}.get(st.get("status"))
+    if nuevo is None:
+        return f"estado desconocido: {st.get('status')}"
+    if nuevo == EstadoMensaje.FALLIDO:
+        if RANK.get(m.estado, 0) < 2:
+            m.estado = nuevo
+            m.error_codigo = ((st.get("errors") or [{}])[0]).get("code")
+    elif RANK.get(nuevo, 0) > RANK.get(m.estado, 0):
+        m.estado = nuevo
+    return None
+
+
 # ── Mensajes entrantes ────────────────────────────────────────────────────────
 
 def _texto_entrante(msg: dict) -> str:
-    tipo = msg.get("type")
-    if tipo == "text":
-        return (msg.get("text") or {}).get("body") or ""
-    if tipo == "button":
-        return (msg.get("button") or {}).get("text") or (msg.get("button") or {}).get("payload") or ""
-    if tipo == "interactive":
-        inter = msg.get("interactive") or {}
-        return ((inter.get("button_reply") or inter.get("list_reply") or {}).get("title")) or ""
-    return f"[{tipo}]"
+    return conversaciones.tipo_y_texto(msg)[1]
 
 
-def aplicar_entrante(db: Session, msg: dict, cfg: ConfigWhatsapp) -> str | None:
+def aplicar_entrante(db: Session, msg: dict, cfg: ConfigWhatsapp, pendientes: list | None = None) -> str | None:
+    """Registra el mensaje en su conversación, completa la respuesta del último envío de campaña y aplica la
+    baja por palabra clave. Si hay que responder, agrega (conversación, mensaje) a `pendientes`: la respuesta
+    se envía después del commit (ver respuestas.despachar)."""
     numeros = variantes_ar(msg.get("from"))
     if not numeros:
         return "mensaje sin remitente"
-    texto = _texto_entrante(msg)
     cuando = _ts(msg.get("timestamp"))
+    asignado = conversaciones.asignar_entrante(db, msg, cfg, cuando)
+    if asignado is None:
+        return None  # reintento de Meta: ya se registró
+    conv, registrado = asignado
+    texto = _texto_entrante(msg)
     ultimo = (db.query(WhatsappMensaje)
               .filter(WhatsappMensaje.telefono.in_(numeros), WhatsappMensaje.wamid.isnot(None))
               .order_by(WhatsappMensaje.enviado_en.desc().nullslast(), WhatsappMensaje.id.desc())
@@ -115,8 +135,12 @@ def aplicar_entrante(db: Session, msg: dict, cfg: ConfigWhatsapp) -> str | None:
             socios = [db.get(Socio, ultimo.socio_id)]
         for s in socios:
             estados.marcar_baja(db, s, f"Respondió \"{texto.strip()[:50]}\" por WhatsApp")
+        conversaciones.cerrar(conv, "BAJA")
         if not socios:
             return "baja de un número sin socio"
+        return None
+    if pendientes is not None:
+        pendientes.append((conv.id, registrado.id))
     return None
 
 
@@ -142,8 +166,9 @@ def aplicar_estado_plantilla(db: Session, v: dict) -> str | None:
 
 # ── Entrada ───────────────────────────────────────────────────────────────────
 
-def procesar(db: Session, payload: dict, cfg: ConfigWhatsapp) -> int:
-    """Guarda cada cambio como evento y lo procesa. Devuelve la cantidad de eventos."""
+def procesar(db: Session, payload: dict, cfg: ConfigWhatsapp, pendientes: list | None = None) -> int:
+    """Guarda cada cambio como evento y lo procesa. Devuelve la cantidad de eventos.
+    Los mensajes entrantes que esperan respuesta se agregan a `pendientes` como (conversación, mensaje)."""
     n = 0
     for entry in payload.get("entry") or []:
         for change in entry.get("changes") or []:
@@ -153,7 +178,7 @@ def procesar(db: Session, payload: dict, cfg: ConfigWhatsapp) -> int:
                 for st in valor.get("statuses") or []:
                     items.append(("status", st.get("id"), st, lambda d=st: aplicar_estado(db, d, cfg)))
                 for msg in valor.get("messages") or []:
-                    items.append(("message", msg.get("id"), msg, lambda d=msg: aplicar_entrante(db, d, cfg)))
+                    items.append(("message", msg.get("id"), msg, lambda d=msg: aplicar_entrante(db, d, cfg, pendientes)))
             elif campo == "message_template_status_update":
                 items.append(("template_status", None, valor, lambda d=valor: aplicar_estado_plantilla(db, d)))
             else:

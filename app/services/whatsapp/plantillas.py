@@ -100,7 +100,40 @@ def validar(datos: dict) -> list[str]:
             errores.append("El texto de cada botón es obligatorio y de hasta 25 caracteres")
         if b.get("tipo") == "URL" and not re.match(r"^https?://", b.get("url") or ""):
             errores.append("Los botones de URL necesitan una URL que empiece con http:// o https://")
+        errores += validar_accion(b.get("accion"), b.get("texto"))
     return errores
+
+
+TIPOS_ACCION = ("TEXTO", "AGENTE", "DERIVAR", "BAJA", "NINGUNA")
+
+
+def validar_accion(accion: dict | None, boton: str | None) -> list[str]:
+    if not accion:
+        return []
+    if accion.get("tipo") not in TIPOS_ACCION:
+        return [f"Acción inválida para el botón \"{boton}\""]
+    if accion.get("tipo") in ("TEXTO", "DERIVAR") and not (accion.get("texto") or "").strip():
+        return [f"El botón \"{boton}\" necesita el texto de la respuesta"]
+    return []
+
+
+def normalizar_botones(botones: list[dict] | None) -> list[dict]:
+    """Asigna el payload estable (btn_<posición>) a los QUICK_REPLY y quita la acción de los botones de URL."""
+    salida = []
+    for i, b in enumerate(botones or []):
+        b = {k: v for k, v in dict(b).items() if v is not None}
+        if b.get("tipo") == "QUICK_REPLY":
+            b["payload"] = b.get("payload") or f"btn_{i + 1}"
+        else:
+            b.pop("payload", None)
+            b.pop("accion", None)
+        salida.append(b)
+    return salida
+
+
+def estructura_botones(botones: list[dict] | None) -> list[tuple]:
+    """Lo que Meta aprueba de los botones (las acciones y payloads son locales)."""
+    return [(b.get("tipo"), b.get("texto"), b.get("url")) for b in botones or []]
 
 
 def payload_meta(p) -> dict:
@@ -164,6 +197,7 @@ def desde_meta(t: dict) -> dict | None:
                     datos["botones"].append({"tipo": "URL", "texto": b.get("text"), "url": b.get("url")})
                 elif b.get("type") == "QUICK_REPLY":
                     datos["botones"].append({"tipo": "QUICK_REPLY", "texto": b.get("text")})
+    datos["botones"] = normalizar_botones(datos["botones"])
     if not datos["cuerpo"]:
         return None
     return datos

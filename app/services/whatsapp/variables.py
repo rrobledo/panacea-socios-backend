@@ -106,3 +106,12 @@ def components_envio(parametros: dict) -> list[dict]:
     if parametros.get("cuerpo"):
         comps.append({"type": "body", "parameters": [{"type": "text", "text": v} for v in parametros["cuerpo"]]})
     return comps
+
+
+def components_botones(plantilla) -> list[dict]:
+    """Payload de cada botón QUICK_REPLY: Meta lo devuelve en el webhook cuando el socio lo toca."""
+    return [
+        {"type": "button", "sub_type": "quick_reply", "index": str(i),
+         "parameters": [{"type": "payload", "payload": b.get("payload") or f"btn_{i + 1}"}]}
+        for i, b in enumerate(plantilla.botones or []) if b.get("tipo") == "QUICK_REPLY"
+    ]

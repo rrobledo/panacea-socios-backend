@@ -7,8 +7,11 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.services.whatsapp import respuestas
 from app.services.whatsapp import webhook as svc
+from app.services.whatsapp.agente import get_agente_client
 from app.services.whatsapp.config import obtener_config
+from app.services.whatsapp.meta_client import MetaClient, get_meta_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/whatsapp/webhook", tags=["WhatsApp · Webhook"])
@@ -25,9 +28,11 @@ def verificar(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("", summary="Notificaciones de Meta (firmadas con X-Hub-Signature-256)")
-async def recibir(request: Request, db: Session = Depends(get_db)):
+async def recibir(request: Request, db: Session = Depends(get_db), client: MetaClient = Depends(get_meta_client),
+                  agente_client=Depends(get_agente_client)):
     """Valida la firma HMAC-SHA256 con el app secret, guarda cada cambio en `whatsapp_eventos` y lo procesa.
-    Responde 200 a toda notificación válida (aunque no se encuentre el mensaje) para que Meta no reintente."""
+    Después responde los mensajes entrantes (acción del botón o agente con IA); si algo falla la conversación
+    queda pendiente de una persona. Responde 200 a toda notificación válida para que Meta no reintente."""
     cuerpo = await request.body()
     cfg = obtener_config(db)
     if not cfg.app_secret:
@@ -38,5 +43,8 @@ async def recibir(request: Request, db: Session = Depends(get_db)):
         payload = json.loads(cuerpo or b"{}")
     except ValueError:
         return JSONResponse({"detail": "json inválido"}, status_code=status.HTTP_400_BAD_REQUEST)
-    n = svc.procesar(db, payload, cfg)
-    return {"ok": True, "eventos": n}
+    pendientes: list[tuple[int, int]] = []
+    n = svc.procesar(db, payload, cfg, pendientes)
+    if pendientes:
+        respuestas.despachar(db, pendientes, client, agente_client, cfg)
+    return {"ok": True, "eventos": n, "respuestas": len(pendientes)}

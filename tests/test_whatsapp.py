@@ -28,6 +28,7 @@ class FakeMeta:
     def __init__(self):
         self.cfg = None
         self.enviados: list[tuple] = []
+        self.textos: list[tuple] = []
         self.errores: dict[str, list[MetaError]] = {}  # teléfono -> errores a lanzar en orden
         self.plantillas_remotas: list[dict] = []
         self.crear_resp: dict | MetaError = {"id": "999", "status": "PENDING"}
@@ -45,6 +46,13 @@ class FakeMeta:
             raise errs.pop(0)
         self.enviados.append((telefono, nombre, idioma, components))
         return f"wamid.{len(self.enviados)}.{telefono}"
+
+    def enviar_texto(self, telefono, texto):
+        errs = self.errores.get(telefono)
+        if errs:
+            raise errs.pop(0)
+        self.textos.append((telefono, texto))
+        return f"wamid.txt.{len(self.textos)}.{telefono}"
 
     def crear_plantilla(self, payload):
         self.ultimo_payload = payload

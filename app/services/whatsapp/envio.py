@@ -17,11 +17,11 @@ from app.models.whatsapp import (
 )
 from app.services.puntos import error
 from app.services.whatsapp import audiencia as audiencia_svc
-from app.services.whatsapp import estados
+from app.services.whatsapp import conversaciones, estados
 from app.services.whatsapp.config import ConfigWhatsapp
 from app.services.whatsapp.meta_client import MetaClient, MetaError
 from app.services.whatsapp.variables import (
-    campos_usados, components_envio, datos_socios, renderizar, resolver_parametros,
+    campos_usados, components_botones, components_envio, datos_socios, renderizar, resolver_parametros,
 )
 
 logger = logging.getLogger(__name__)
@@ -164,7 +164,8 @@ def finalizar_completas(db: Session, campania_id: int | None = None) -> int:
 
 
 def enviar_mensaje(client: MetaClient, plantilla: WhatsappPlantilla, telefono: str, parametros: dict) -> str:
-    return client.enviar_plantilla(telefono, plantilla.nombre_meta, plantilla.idioma, components_envio(parametros))
+    return client.enviar_plantilla(telefono, plantilla.nombre_meta, plantilla.idioma,
+                                   components_envio(parametros) + components_botones(plantilla))
 
 
 def procesar_lote(db: Session, client: MetaClient, cfg: ConfigWhatsapp, campania_id: int | None = None,
@@ -189,6 +190,7 @@ def procesar_lote(db: Session, client: MetaClient, cfg: ConfigWhatsapp, campania
             m.estado = EstadoMensaje.ENVIADO
             m.enviado_en = ahora()
             m.intentos += 1
+            conversaciones.abrir_outbound(db, m)
             resultado["enviados"] += 1
         except MetaError as e:
             if e.codigo == CODIGO_TOKEN_INVALIDO:

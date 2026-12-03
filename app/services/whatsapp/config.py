@@ -11,6 +11,7 @@ from app.services.whatsapp.cifrado import descifrar
 
 CONFIG_ID = 1
 MAX_LOTE = 500
+HORARIO_DEFECTO = {"dias": [1, 2, 3, 4, 5], "desde": "09:00", "hasta": "18:00"}
 
 
 @dataclass
@@ -31,6 +32,10 @@ class ConfigWhatsapp:
     codigos_invalidan: list[int] = field(default_factory=lambda: [131026])
     tarifas: dict = field(default_factory=dict)
     activo: bool = False
+    ventana_atribucion_horas: int = 72
+    cierre_inactividad_horas: int = 48
+    agente_global_activo: bool = False
+    horario_atencion: dict = field(default_factory=lambda: dict(HORARIO_DEFECTO))
     existe: bool = False
 
     @property
@@ -70,6 +75,10 @@ def obtener_config(db: Session) -> ConfigWhatsapp:
         codigos_invalidan=[int(c) for c in (f.codigos_invalidan or [])],
         tarifas=dict(f.tarifas or {}),
         activo=f.activo,
+        ventana_atribucion_horas=f.ventana_atribucion_horas,
+        cierre_inactividad_horas=f.cierre_inactividad_horas,
+        agente_global_activo=f.agente_global_activo,
+        horario_atencion=dict(f.horario_atencion or HORARIO_DEFECTO),
         existe=True,
     )
 

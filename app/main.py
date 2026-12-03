@@ -6,7 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth.router import router as auth_router
 from app.routers import (
     admin_puntos, canjes, jobs, preguntas, recompensas, reportes, socios, ventas,
-    whatsapp_campanias, whatsapp_config, whatsapp_plantillas, whatsapp_reportes, whatsapp_webhook,
+    whatsapp_agentes, whatsapp_campanias, whatsapp_config, whatsapp_conversaciones, whatsapp_plantillas,
+    whatsapp_reportes, whatsapp_webhook,
 )
 
 # Los logs de la app (logger "app.*") van a stdout para que aparezcan en Vercel.
@@ -50,6 +51,8 @@ app.include_router(whatsapp_plantillas.router)
 app.include_router(whatsapp_campanias.router)
 app.include_router(whatsapp_reportes.router)
 app.include_router(whatsapp_webhook.router)
+app.include_router(whatsapp_conversaciones.router)
+app.include_router(whatsapp_agentes.router)
 app.include_router(jobs.router)
 
 

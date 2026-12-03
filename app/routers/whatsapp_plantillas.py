@@ -51,6 +51,7 @@ def _datos(body: PlantillaIn) -> dict:
     d["encabezado"] = (d["encabezado"] or "").strip() or None
     d["pie"] = (d["pie"] or "").strip() or None
     d["nombre_meta"] = d["nombre_meta"].strip()
+    d["botones"] = svc.normalizar_botones(d["botones"])
     return d
 
 
@@ -112,14 +113,19 @@ def editar(plantilla_id: int, body: PlantillaIn, db: Session = Depends(get_db), 
     p = _get(db, plantilla_id)
     datos = _datos(body)
     if p.estado not in svc.EDITABLES:
-        estructura = ("nombre_meta", "categoria", "idioma", "encabezado", "cuerpo", "pie", "botones")
+        estructura = ("nombre_meta", "categoria", "idioma", "encabezado", "cuerpo", "pie")
         if any(datos[k] != getattr(p, k) for k in estructura) or \
+                svc.estructura_botones(datos["botones"]) != svc.estructura_botones(p.botones) or \
                 sorted((v["en"], v["n"]) for v in datos["variables"]) != sorted((v.get("en", "cuerpo"), v["n"]) for v in p.variables):
             raise error("PLANTILLA_NO_EDITABLE", "Una plantilla aprobada o pendiente no se puede editar; creá una copia",
                         status.HTTP_409_CONFLICT)
         _validar({**datos, "botones": datos["botones"]})
         p.nombre = datos["nombre"]
         p.variables = datos["variables"]
+        # Las acciones de los botones son locales: se pueden cambiar aunque la plantilla esté aprobada
+        p.botones = [{**viejo, "accion": nuevo.get("accion")} if nuevo.get("accion") else
+                     {k: v for k, v in viejo.items() if k != "accion"}
+                     for viejo, nuevo in zip(svc.normalizar_botones(p.botones), datos["botones"])]
     else:
         _validar(datos)
         for k, v in datos.items():
@@ -145,7 +151,7 @@ def copiar(plantilla_id: int, db: Session = Depends(get_db), usuario: Socio = pa
         n += 1
     copia = WhatsappPlantilla(
         nombre_meta=f"{base}_v{n}", nombre=f"{p.nombre} (copia)", categoria=p.categoria, idioma=p.idioma,
-        encabezado=p.encabezado, cuerpo=p.cuerpo, pie=p.pie, botones=list(p.botones or []),
+        encabezado=p.encabezado, cuerpo=p.cuerpo, pie=p.pie, botones=svc.normalizar_botones(p.botones),
         variables=list(p.variables or []), estado=EstadoPlantilla.BORRADOR, origen="LOCAL", creado_por=usuario.email,
     )
     db.add(copia)

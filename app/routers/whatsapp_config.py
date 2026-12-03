@@ -35,6 +35,8 @@ def _respuesta(db: Session) -> ConfiguracionResponse:
         numero_prueba=cfg.numero_prueba, tamanio_lote=cfg.tamanio_lote, pausa_lotes_seg=cfg.pausa_lotes_seg,
         palabras_baja=cfg.palabras_baja, codigos_invalidan=cfg.codigos_invalidan, tarifas=cfg.tarifas or {},
         activo=cfg.activo, configurado=cfg.configurado,
+        ventana_atribucion_horas=cfg.ventana_atribucion_horas, cierre_inactividad_horas=cfg.cierre_inactividad_horas,
+        agente_global_activo=cfg.agente_global_activo, horario_atencion=cfg.horario_atencion,
         access_token_cargado=bool(cfg.access_token), access_token_final=_final(cfg.access_token),
         app_secret_cargado=bool(cfg.app_secret), app_secret_final=_final(cfg.app_secret),
         webhook_verify_token_cargado=bool(cfg.webhook_verify_token),
